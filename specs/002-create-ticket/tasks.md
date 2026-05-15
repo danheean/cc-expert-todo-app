@@ -24,9 +24,9 @@ description: "Task list for 티켓 생성 (POST /api/tickets)"
 
 **Purpose**: 공유 인프라 확인 및 테스트 파일 초기 구조 생성
 
-- [ ] T001 기존 `src/shared/types/index.ts`에 `CreateTicketInput`, `Ticket` 타입이 없으면 추가
-- [ ] T002 [P] `__tests__/api/tickets.test.ts` 파일 없으면 생성 (빈 describe 블록만)
-- [ ] T003 [P] `__tests__/services/ticketService.test.ts` 파일 없으면 생성 (빈 describe 블록만)
+- [x] T001 기존 `src/shared/types/index.ts`에 `CreateTicketInput`, `Ticket` 타입이 없으면 추가
+- [x] T002 [P] `__tests__/api/tickets.test.ts` 파일 없으면 생성 (빈 describe 블록만)
+- [x] T003 [P] `__tests__/services/ticketService.test.ts` 파일 없으면 생성 (빈 describe 블록만)
 
 ---
 
@@ -36,8 +36,8 @@ description: "Task list for 티켓 생성 (POST /api/tickets)"
 
 **⚠️ CRITICAL**: 이 페이즈가 완료되지 않으면 어떤 User Story도 시작할 수 없음
 
-- [ ] T004 `src/shared/validations/ticket.ts`에 `createTicketSchema` 기본 골격 작성 (title 필드만, 검증 규칙 없이)
-- [ ] T005 `src/server/db/schema.ts`에 `tickets` 테이블 스키마가 올바른지 확인 (position, status, priority 필드 존재 여부)
+- [x] T004 `src/shared/validations/ticket.ts`에 `createTicketSchema` 기본 골격 작성 (title 필드만, 검증 규칙 없이)
+- [x] T005 `src/server/db/schema.ts`에 `tickets` 테이블 스키마가 올바른지 확인 (position, status, priority 필드 존재 여부)
 
 **Checkpoint**: 공유 스키마 골격 준비 완료 → User Story 구현 시작 가능
 
@@ -52,13 +52,13 @@ status=BACKLOG, priority=MEDIUM, position=min-1024 티켓이 반환되면 통과
 
 ### 테스트 (Red — 먼저 작성, 반드시 실패 확인 후 구현)
 
-- [ ] T006 [P] [US1] `__tests__/services/ticketService.test.ts`에 createTicket() 단위 테스트 작성: title만 전달 시 BACKLOG 티켓 반환 (DB mock)
-- [ ] T007 [P] [US1] `__tests__/api/tickets.test.ts`에 POST /api/tickets 테스트 작성: title만 있는 body → 201 + 올바른 응답 형식
+- [x] T006 [P] [US1] `__tests__/services/ticketService.test.ts`에 createTicket() 단위 테스트 작성: title만 전달 시 BACKLOG 티켓 반환 (DB mock)
+- [x] T007 [P] [US1] `__tests__/api/tickets.test.ts`에 POST /api/tickets 테스트 작성: title만 있는 body → 201 + 올바른 응답 형식
 
 ### 구현 (Green)
 
-- [ ] T008 [US1] `src/server/services/ticketService.ts`에 `createTicket()` 구현: BACKLOG min(position)-1024 계산 + Drizzle INSERT
-- [ ] T009 [US1] `app/api/tickets/route.ts`에 `POST` handler 추가: `req.json()` → `createTicketSchema.safeParse()` → `createTicket()` → `NextResponse.json(ticket, { status: 201 })`
+- [x] T008 [US1] `src/server/services/ticketService.ts`에 `createTicket()` 구현: BACKLOG min(position)-1024 계산 + Drizzle INSERT
+- [x] T009 [US1] `app/api/tickets/route.ts`에 `POST` handler 추가: `req.json()` → `createTicketSchema.safeParse()` → `createTicket()` → `NextResponse.json(ticket, { status: 201 })`
 
 **Checkpoint**: `POST /api/tickets { "title": "..." }` → 201 Created 확인. User Story 1 독립 동작 검증.
 
@@ -72,13 +72,13 @@ status=BACKLOG, priority=MEDIUM, position=min-1024 티켓이 반환되면 통과
 
 ### 테스트 (Red — 먼저 작성)
 
-- [ ] T010 [P] [US2] `__tests__/api/tickets.test.ts`에 선택 필드 포함 테스트 추가: priority=HIGH, dueDate=오늘+1일 → 응답에 해당 값 포함 확인
-- [ ] T011 [P] [US2] `__tests__/services/ticketService.test.ts`에 선택 필드 전달 시 DB에 저장되는지 테스트 추가
+- [x] T010 [P] [US2] `__tests__/api/tickets.test.ts`에 선택 필드 포함 테스트 추가: priority=HIGH, dueDate=오늘+1일 → 응답에 해당 값 포함 확인
+- [x] T011 [P] [US2] `__tests__/services/ticketService.test.ts`에 선택 필드 전달 시 DB에 저장되는지 테스트 추가
 
 ### 구현 (Green)
 
-- [ ] T012 [US2] `src/shared/validations/ticket.ts`의 `createTicketSchema`에 선택 필드(description, priority, plannedStartDate, dueDate) 추가 — 기본 타입·포맷만 (검증 규칙은 US3에서)
-- [ ] T013 [US2] `src/server/services/ticketService.ts`의 `createTicket()`이 선택 필드를 INSERT에 포함하도록 수정
+- [x] T012 [US2] `src/shared/validations/ticket.ts`의 `createTicketSchema`에 선택 필드(description, priority, plannedStartDate, dueDate) 추가 — 기본 타입·포맷만 (검증 규칙은 US3에서)
+- [x] T013 [US2] `src/server/services/ticketService.ts`의 `createTicket()`이 선택 필드를 INSERT에 포함하도록 수정
 
 **Checkpoint**: 선택 필드를 포함한 요청이 올바르게 저장·반환되는지 확인. User Story 2 독립 동작 검증.
 
@@ -93,7 +93,7 @@ status=BACKLOG, priority=MEDIUM, position=min-1024 티켓이 반환되면 통과
 
 ### 테스트 (Red — 먼저 작성)
 
-- [ ] T014 [P] [US3] `__tests__/api/tickets.test.ts`에 6가지 검증 오류 테스트 추가:
+- [x] T014 [P] [US3] `__tests__/api/tickets.test.ts`에 6가지 검증 오류 테스트 추가:
   - 제목 누락 → 400 "제목을 입력해주세요"
   - 제목 201자 → 400 "제목은 200자 이내로 입력해주세요"
   - 공백만 있는 제목 → 400 "제목을 입력해주세요"
@@ -103,7 +103,7 @@ status=BACKLOG, priority=MEDIUM, position=min-1024 티켓이 반환되면 통과
 
 ### 구현 (Green)
 
-- [ ] T015 [US3] `src/shared/validations/ticket.ts`의 `createTicketSchema`에 검증 규칙 완성:
+- [x] T015 [US3] `src/shared/validations/ticket.ts`의 `createTicketSchema`에 검증 규칙 완성:
   - title: `min(1)`, `max(200)`, `.trim().min(1)` (공백 거부)
   - description: `max(1000)`
   - priority: `z.enum(['LOW','MEDIUM','HIGH'], { errorMap })` 
@@ -117,9 +117,9 @@ status=BACKLOG, priority=MEDIUM, position=min-1024 티켓이 반환되면 통과
 
 **Purpose**: 전체 품질 확인 및 마무리
 
-- [ ] T016 [P] 전체 테스트 실행: `npm run test` — 모든 테스트 통과 확인
-- [ ] T017 [P] TypeScript 타입 체크: `npm run build` — 타입 오류 없음 확인
-- [ ] T018 엣지 케이스 수동 확인: Backlog 칼럼이 비어 있을 때 position=0 생성 테스트
+- [x] T016 [P] 전체 테스트 실행: `npm run test` — 모든 테스트 통과 확인
+- [x] T017 [P] TypeScript 타입 체크: `npm run build` — 타입 오류 없음 확인
+- [x] T018 엣지 케이스 수동 확인: Backlog 칼럼이 비어 있을 때 position=0 생성 테스트
 
 ---
 

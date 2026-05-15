@@ -146,5 +146,29 @@ describe('POST /api/tickets', () => {
       expect(body.error.message).toBe('우선순위는 LOW, MEDIUM, HIGH 중 선택해주세요')
       expect(createTicket).not.toHaveBeenCalled()
     })
+
+    test('공백만 있는 제목 → 400, "제목을 입력해주세요"', async () => {
+      const req = makePostRequest({ title: '   ' })
+
+      const res = await POST(req)
+      const body = await res.json()
+
+      expect(res.status).toBe(400)
+      expect(body.error.code).toBe('VALIDATION_ERROR')
+      expect(body.error.message).toBe('제목을 입력해주세요')
+      expect(createTicket).not.toHaveBeenCalled()
+    })
+
+    test('설명 1000자 초과 → 400, "설명은 1000자 이내로 입력해주세요"', async () => {
+      const req = makePostRequest({ title: '할일', description: 'a'.repeat(1001) })
+
+      const res = await POST(req)
+      const body = await res.json()
+
+      expect(res.status).toBe(400)
+      expect(body.error.code).toBe('VALIDATION_ERROR')
+      expect(body.error.message).toBe('설명은 1000자 이내로 입력해주세요')
+      expect(createTicket).not.toHaveBeenCalled()
+    })
   })
 })
