@@ -213,3 +213,8 @@ dueDate < today && status !== 'DONE'
 - `console.log` 커밋 (디버깅 후 제거)
 - `src/client/`에서 직접 DB 접근
 - `src/server/`에서 React 관련 코드 작성
+
+<!-- SPECKIT START -->
+현재 구현 중인 기능의 상세 계획은 아래 파일을 참조:
+`specs/002-create-ticket/plan.md`
+<!-- SPECKIT END -->
