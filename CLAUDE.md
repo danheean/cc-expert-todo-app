@@ -218,3 +218,11 @@ dueDate < today && status !== 'DONE'
 현재 구현 중인 기능의 상세 계획은 아래 파일을 참조:
 `specs/002-create-ticket/plan.md`
 <!-- SPECKIT END -->
+
+<!-- CHANGELOG_SUMMARY_START -->
+## 최근 변경사항 (최근 14일)
+
+| 날짜 | 브랜치 | 요약 |
+|------|--------|------|
+| 2026-05-15 | chapter5-final | changelog 스킬 구축 — CHANGELOG.md 자동 기록 시스템 생성 |
+<!-- CHANGELOG_SUMMARY_END -->
