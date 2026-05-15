@@ -1,1 +1,21 @@
 @import "tailwindcss";
+
+@theme {
+  --color-primary: oklch(0.55 0.18 250);
+  --color-primary-hover: oklch(0.48 0.18 250);
+
+  --color-status-backlog: oklch(0.7 0.04 260);
+  --color-status-todo: oklch(0.7 0.12 220);
+  --color-status-in-progress: oklch(0.72 0.14 55);
+  --color-status-done: oklch(0.68 0.14 150);
+
+  --color-priority-low: oklch(0.68 0.14 150);
+  --color-priority-medium: oklch(0.72 0.14 55);
+  --color-priority-high: oklch(0.65 0.2 25);
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+}

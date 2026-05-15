@@ -164,3 +164,8 @@ dueDate < today && status !== 'DONE'
 - `console.log` 커밋 (디버깅 후 제거)
 - `src/client/`에서 직접 DB 접근
 - `src/server/`에서 React 관련 코드 작성
+
+<!-- SPECKIT START -->
+For additional context about technologies to be used, project structure,
+shell commands, and other important information, read the current plan
+<!-- SPECKIT END -->
