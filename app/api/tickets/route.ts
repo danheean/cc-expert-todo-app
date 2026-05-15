@@ -1,13 +1,14 @@
 import { NextResponse } from 'next/server'
 import { createTicket, getBoard } from '@/server/services/ticketService'
 import { createTicketSchema } from '@/shared/validations/ticket'
+import { withErrorHandler } from '@/server/middleware/errorHandler'
 
-export async function GET() {
+export const GET = withErrorHandler(async () => {
   const data = await getBoard()
   return NextResponse.json(data)
-}
+})
 
-export async function POST(request: Request) {
+export const POST = withErrorHandler(async (request: Request) => {
   const body = await request.json()
 
   const result = createTicketSchema.safeParse(body)
@@ -21,4 +22,4 @@ export async function POST(request: Request) {
 
   const ticket = await createTicket(result.data)
   return NextResponse.json(ticket, { status: 201 })
-}
+})

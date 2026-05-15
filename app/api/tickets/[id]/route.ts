@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getTicketById, updateTicket, deleteTicket } from '@/server/services/ticketService'
 import { updateTicketSchema } from '@/shared/validations/ticket'
+import { withErrorHandler } from '@/server/middleware/errorHandler'
 
 type Params = { params: Promise<{ id: string }> }
 
@@ -9,7 +10,7 @@ function parseId(raw: string) {
   return Number.isInteger(n) && n > 0 ? n : null
 }
 
-export async function GET(_req: Request, { params }: Params) {
+export const GET = withErrorHandler(async (_req: Request, { params }: Params) => {
   const { id: rawId } = await params
   const id = parseId(rawId)
   if (id === null) {
@@ -21,9 +22,9 @@ export async function GET(_req: Request, { params }: Params) {
     return NextResponse.json({ error: { code: 'TICKET_NOT_FOUND', message: '티켓을 찾을 수 없습니다' } }, { status: 404 })
   }
   return NextResponse.json(ticket)
-}
+})
 
-export async function PATCH(request: Request, { params }: Params) {
+export const PATCH = withErrorHandler(async (request: Request, { params }: Params) => {
   const { id: rawId } = await params
   const id = parseId(rawId)
   if (id === null) {
@@ -42,9 +43,9 @@ export async function PATCH(request: Request, { params }: Params) {
     return NextResponse.json({ error: { code: 'TICKET_NOT_FOUND', message: '티켓을 찾을 수 없습니다' } }, { status: 404 })
   }
   return NextResponse.json(ticket)
-}
+})
 
-export async function DELETE(_req: Request, { params }: Params) {
+export const DELETE = withErrorHandler(async (_req: Request, { params }: Params) => {
   const { id: rawId } = await params
   const id = parseId(rawId)
   if (id === null) {
@@ -56,4 +57,4 @@ export async function DELETE(_req: Request, { params }: Params) {
     return NextResponse.json({ error: { code: 'TICKET_NOT_FOUND', message: '티켓을 찾을 수 없습니다' } }, { status: 404 })
   }
   return new NextResponse(null, { status: 204 })
-}
+})

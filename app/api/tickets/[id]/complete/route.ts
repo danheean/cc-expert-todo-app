@@ -1,12 +1,18 @@
 import { NextResponse } from 'next/server'
 import { completeTicket } from '@/server/services/ticketService'
+import { withErrorHandler } from '@/server/middleware/errorHandler'
 
 type Params = { params: Promise<{ id: string }> }
 
-export async function PATCH(_req: Request, { params }: Params) {
+function parseId(raw: string) {
+  const n = Number(raw)
+  return Number.isInteger(n) && n > 0 ? n : null
+}
+
+export const PATCH = withErrorHandler(async (_req: Request, { params }: Params) => {
   const { id: rawId } = await params
-  const id = Number(rawId)
-  if (!Number.isInteger(id) || id <= 0) {
+  const id = parseId(rawId)
+  if (id === null) {
     return NextResponse.json({ error: { code: 'VALIDATION_ERROR', message: '유효하지 않은 ID입니다' } }, { status: 400 })
   }
 
@@ -15,4 +21,4 @@ export async function PATCH(_req: Request, { params }: Params) {
     return NextResponse.json({ error: { code: 'TICKET_NOT_FOUND', message: '티켓을 찾을 수 없습니다' } }, { status: 404 })
   }
   return NextResponse.json(ticket)
-}
+})
