@@ -3,9 +3,11 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## 프로젝트 개요
-Tika는 티켓 기반 칸반 보드 TODO 앱이다.
+**Tika** (**Ti**cket-based **Ka**nban Board) — 티켓 기반 칸반 보드 TODO 앱.
 Next.js App Router 기반으로, 프론트엔드와 백엔드를 디렉토리 수준에서 분리한다.
 `src/shared/`에서 타입과 검증 스키마를 공유한다.
+
+칸반 구조: **Backlog (좌측 사이드바)** | **TODO / In Progress / Done (우측 메인 보드)**
 
 ## 개발 명령어
 
@@ -37,41 +39,77 @@ vercel env pull .env.local  # Vercel 환경 변수 가져오기
 ## 프로젝트 구조
 
 ```
-app/api/tickets/        # Route Handlers (요청 파싱 + 응답만)
-  route.ts              # GET, POST /api/tickets
-  [id]/route.ts         # GET, PATCH, DELETE /api/tickets/:id
-  [id]/complete/        # PATCH /api/tickets/:id/complete
-  reorder/route.ts      # PATCH /api/tickets/reorder (DnD)
-app/(board)/page.tsx    # 메인 칸반 보드 페이지 (SSR 초기 로드)
-src/server/             # 백엔드 전용 (서버에서만 실행)
-  services/ticketService.ts
-  db/schema.ts          # Drizzle 스키마
-  middleware/           # errorHandler, validate (Zod)
-src/client/             # 프론트엔드 전용 (브라우저에서 실행)
-  components/board/     # Board (DnD 컨텍스트), Column, TicketCard
-  components/ticket/    # TicketModal, TicketForm
-  components/ui/        # Button, Modal, Badge, ConfirmDialog
-  hooks/useTickets.ts   # 티켓 CRUD + DnD 상태 관리
-  api/ticketApi.ts      # fetch 래퍼 (모든 API 호출 진입점)
-src/shared/             # 프론트/백엔드 공유
-  types/index.ts        # Ticket, BoardData, API 타입
-  validations/ticket.ts # Zod 스키마 (폼 + API 검증 공유)
-  constants.ts          # 칼럼명, 우선순위 상수
-__tests__/              # Jest 테스트 (api/, services/, components/, hooks/)
-docs/                   # 프로젝트 명세 문서
+tika/
+├── app/
+│   ├── api/tickets/
+│   │   ├── route.ts              # GET, POST /api/tickets
+│   │   ├── [id]/
+│   │   │   ├── route.ts          # GET, PATCH, DELETE /api/tickets/:id
+│   │   │   └── complete/
+│   │   │       └── route.ts      # PATCH /api/tickets/:id/complete
+│   │   └── reorder/
+│   │       └── route.ts          # PATCH /api/tickets/reorder
+│   ├── (board)/
+│   │   ├── page.tsx              # 메인 칸반 보드 페이지 (SSR 초기 로드)
+│   │   └── layout.tsx
+│   ├── layout.tsx                # 루트 레이아웃
+│   └── globals.css               # 글로벌 스타일 + Tailwind
+├── src/
+│   ├── server/                   # 백엔드 전용 (서버에서만 실행)
+│   │   ├── services/
+│   │   │   └── ticketService.ts  # 비즈니스 로직
+│   │   ├── db/
+│   │   │   ├── index.ts          # Drizzle 클라이언트 초기화
+│   │   │   ├── schema.ts         # DB 스키마 정의
+│   │   │   └── seed.ts           # 시드 데이터
+│   │   └── middleware/
+│   │       ├── errorHandler.ts   # 에러 처리
+│   │       └── validate.ts       # Zod 검증 유틸리티
+│   ├── client/                   # 프론트엔드 전용 (브라우저에서 실행)
+│   │   ├── components/
+│   │   │   ├── board/            # Board (DnD 컨텍스트), Column, TicketCard
+│   │   │   ├── ticket/           # TicketModal, TicketForm
+│   │   │   └── ui/               # Button, Modal, Badge, ConfirmDialog
+│   │   ├── hooks/
+│   │   │   └── useTickets.ts     # 티켓 CRUD + DnD 상태 관리
+│   │   └── api/
+│   │       └── ticketApi.ts      # fetch 래퍼 (모든 API 호출 진입점)
+│   └── shared/                   # 프론트/백엔드 공유
+│       ├── types/index.ts        # Ticket, BoardData, API 타입
+│       ├── validations/ticket.ts # Zod 스키마 (폼 + API 검증 공유)
+│       └── constants.ts          # 칼럼명, 우선순위 상수
+├── __tests__/
+│   ├── api/                      # API Route 테스트 (백엔드)
+│   ├── services/                 # 서비스 단위 테스트 (백엔드)
+│   ├── components/               # 컴포넌트 테스트 (프론트엔드)
+│   └── hooks/                    # Hook 테스트 (프론트엔드)
+├── docs/                         # 프로젝트 명세 문서
+├── drizzle/                      # Drizzle 마이그레이션 파일
+├── drizzle.config.ts
+├── next.config.ts
+├── jest.config.ts
+└── tsconfig.json
 ```
 
 ## 기술 스택
-- Framework: Next.js 15 (App Router)
-- Language: TypeScript (strict mode)
-- Frontend: React 19
-- Styling: Tailwind CSS 4
-- Drag & Drop: @dnd-kit/core + @dnd-kit/sortable
-- ORM: Drizzle ORM
-- DB: Vercel Postgres (Neon)
-- Validation: Zod
-- Testing: Jest + React Testing Library
-- Deployment: Vercel
+
+| 영역 | 기술 | 버전 |
+|------|------|------|
+| 프레임워크 | Next.js (App Router) | 15.x |
+| 언어 | TypeScript (strict) | 5.x |
+| 프론트엔드 | React | 19.x |
+| 스타일링 | Tailwind CSS | 4.x |
+| 드래그앤드롭 | @dnd-kit/core + @dnd-kit/sortable | 6.x / 8.x |
+| ORM | Drizzle ORM | 0.38.x |
+| DB | Vercel Postgres (Neon) | - |
+| DB 드라이버 | postgres-js (로컬) / @vercel/postgres (프로덕션) | - |
+| 검증 | Zod | 3.x |
+| 테스트 | Jest + React Testing Library | 29.x / 16.x |
+| 마이그레이션 | Drizzle Kit | 0.30.x |
+| 배포 | Vercel | - |
+
+> **DB 드라이버 주의**: 현재 `src/server/db/index.ts`는 로컬 개발용 `postgres` (postgres-js) 드라이버를 사용한다.
+> Vercel 프로덕션 배포 시 `@vercel/postgres` 드라이버로 전환이 필요하다.
 
 ## 프로젝트 문서 (반드시 참조)
 - 제품 요구사항: /docs/PRD.md
@@ -147,7 +185,18 @@ dueDate < today && status !== 'DONE'
 - API 호출은 `src/client/api/ticketApi.ts`를 통해서만
 - 파일명: PascalCase (예: `TicketCard.tsx`)
 
-## 개발 규칙
+## 개발 규칙 (SDD + TDD)
+
+### 명세 우선 (Spec-First)
+구현 전 반드시 해당 기능의 스펙 문서를 먼저 확인한다:
+
+1. `/docs/REQUIREMENTS.md` — FR 번호 확인 (FR-001 ~ FR-008)
+2. `/docs/API_SPEC.md` — API 엔드포인트, 요청/응답 형식
+3. `/docs/COMPONENT_SPEC.md` — 컴포넌트 Props, 이벤트 흐름
+4. `/docs/TEST_CASES.md` — 해당 FR의 테스트 케이스 (TC-API-XXX, TC-COMP-XXX, TC-INT-XXX)
+5. `/docs/DATA_MODEL.md` — DB 스키마, 비즈니스 규칙
+
+명세에 없는 기능은 구현하지 않는다. 명세가 불명확하면 구현 전에 명세를 먼저 수정한다.
 
 ### TDD 사이클 (필수)
 - 새 기능 구현 전 `TEST_CASES.md`의 해당 테스트부터 작성
@@ -164,8 +213,3 @@ dueDate < today && status !== 'DONE'
 - `console.log` 커밋 (디버깅 후 제거)
 - `src/client/`에서 직접 DB 접근
 - `src/server/`에서 React 관련 코드 작성
-
-<!-- SPECKIT START -->
-For additional context about technologies to be used, project structure,
-shell commands, and other important information, read the current plan
-<!-- SPECKIT END -->
