@@ -1,17 +1,17 @@
 <!-- Constitution Sync Impact Report
-Version: NEW → 1.0.0
-This is the initial constitution for the Tika project.
+Version: 1.0.0 → 1.1.0
+Bump type: MINOR — new section added (Guardrails)
 
 Added sections:
-  - Core Principles (5 principles, all new)
-  - Architecture Constraints (new)
-  - Development Workflow (new)
-  - Governance (new)
+  - Guardrails (new): destructive DB, Git, package, filesystem command prohibitions
+
+Modified sections: None
+Removed sections: None
 
 Templates reviewed:
-  ✅ plan-template.md — Constitution Check placeholder aligns; no update needed
-  ✅ spec-template.md — FR format aligns with docs/REQUIREMENTS.md FR-001~FR-008
-  ✅ tasks-template.md — Service-layer separation pattern matches Principle V
+  ✅ plan-template.md — no update needed; guardrails are agent-level constraints
+  ✅ spec-template.md — no update needed
+  ✅ tasks-template.md — no update needed; task format unchanged
 
 Deferred items: None
 -->
@@ -91,6 +91,59 @@ These constraints enforce the layered architecture defined in `docs/TRD.md`.
 - **Done filter**: Done column MUST only return tickets with `completedAt` within the last 24 hours
 - **startedAt / completedAt**: MUST be managed automatically by the system — not editable by users
 
+## Guardrails
+
+AI 코딩 에이전트가 실수로 위험한 작업을 수행하지 않도록 명시적으로 금지하는 규칙들이다.
+**이 규칙들은 어떤 상황에서도 위반할 수 없다.**
+
+### Database
+
+| Command | Rule |
+|---------|------|
+| `DROP TABLE`, `DROP DATABASE` | FORBIDDEN — absolutely prohibited |
+| `TRUNCATE` | FORBIDDEN — absolutely prohibited |
+| `DELETE FROM` without `WHERE` | FORBIDDEN — absolutely prohibited |
+| `ALTER TABLE DROP COLUMN` | REQUIRES explicit user approval before execution |
+
+**Safety rules**:
+- Any delete or reset operation MUST request user approval first
+- Before any deletion, MUST explain the backup or recovery path
+- If test data exists, fix with targeted SQL — NEVER reset the whole DB
+- Automated changes to production DB are FORBIDDEN under any circumstances
+
+### Git
+
+| Command | Rule |
+|---------|------|
+| `git push --force` | FORBIDDEN — absolutely prohibited |
+| `git reset --hard` | FORBIDDEN — absolutely prohibited |
+| `git clean -fd` | REQUIRES user confirmation before execution |
+| `git branch -D main` or `git branch -D master` | FORBIDDEN — absolutely prohibited |
+
+### Package Management
+
+| Command | Rule |
+|---------|------|
+| `npm audit fix --force` | FORBIDDEN — absolutely prohibited |
+| `rm -rf node_modules && npm install` | REQUIRES user confirmation before execution |
+| Automatic major-version upgrades | FORBIDDEN — must be proposed and confirmed explicitly |
+
+### Filesystem
+
+| Command | Rule |
+|---------|------|
+| `rm -rf /` or any root-path deletion | FORBIDDEN — absolutely prohibited |
+| Modifying files outside the project directory | FORBIDDEN — absolutely prohibited |
+| Deleting `.env` files | REQUIRES user confirmation before execution |
+| Deleting the entire `src/` directory | FORBIDDEN — absolutely prohibited |
+
+### General Safety Principles
+
+- Before any destructive action (deletion, reset, overwrite), MUST obtain user confirmation
+- For irreversible operations, MUST explain the recovery path BEFORE executing
+- Destructive commands inside automated scripts MUST NOT be executed without user review
+- Any action that seems unusual or risky MUST be explained to the user and confirmed before proceeding
+
 ## Development Workflow
 
 Code MUST NOT be written before the relevant spec is consulted.
@@ -130,9 +183,10 @@ No convention or configuration may contradict these principles without a formal 
 4. Update the `Last Amended` date to today
 
 **Compliance**: Every implementation task MUST verify compliance with all five Core Principles
-before marking complete. Violations found in code review MUST be fixed before merge.
+and the Guardrails before marking complete. Violations found in code review MUST be fixed
+before merge.
 
 **Guidance file**: `CLAUDE.md` at project root is the runtime development guidance document
 and MUST remain consistent with this Constitution.
 
-**Version**: 1.0.0 | **Ratified**: 2026-05-15 | **Last Amended**: 2026-05-15
+**Version**: 1.1.0 | **Ratified**: 2026-05-15 | **Last Amended**: 2026-05-15
