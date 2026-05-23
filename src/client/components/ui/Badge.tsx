@@ -9,7 +9,11 @@ const PRIORITY_CLASS: Record<TicketPriority, string> = {
 
 export function PriorityBadge({ priority }: { priority: TicketPriority }) {
   return (
-    <span className={`badge ${PRIORITY_CLASS[priority]}`}>
+    <span
+      className={`badge ${PRIORITY_CLASS[priority]}`}
+      data-testid="priority-badge"
+      data-priority={priority}
+    >
       {PRIORITY_LABELS[priority]}
     </span>
   )
@@ -23,7 +27,10 @@ interface DueDateBadgeProps {
 export function DueDateBadge({ dueDate, isOverdue = false }: DueDateBadgeProps) {
   if (!dueDate) return null
   return (
-    <span className={`ticket-card__due${isOverdue ? ' ticket-card__due--overdue' : ''}`}>
+    <span
+      className={`ticket-card__due${isOverdue ? ' ticket-card__due--overdue' : ''}`}
+      data-testid="due-date"
+    >
       {dueDate}
     </span>
   )

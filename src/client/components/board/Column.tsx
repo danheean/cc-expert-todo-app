@@ -1,26 +1,42 @@
-import type { Ticket } from '@/shared/types'
+'use client'
+
+import { useDroppable } from '@dnd-kit/core'
+import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import type { Ticket, TicketStatus } from '@/shared/types'
+import ColumnHeader from './ColumnHeader'
 import TicketCard from './TicketCard'
 
 interface ColumnProps {
-  title: string
+  status: TicketStatus
   tickets: Ticket[]
-  onTicketClick?: (ticket: Ticket) => void
+  onTicketClick: (ticket: Ticket) => void
 }
 
-export default function Column({ title, tickets, onTicketClick }: ColumnProps) {
+export default function Column({ status, tickets, onTicketClick }: ColumnProps) {
+  const { setNodeRef, isOver } = useDroppable({ id: status })
+
+  const className = ['column', isOver && 'column--drag-over']
+    .filter(Boolean)
+    .join(' ')
+
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex items-center justify-between font-semibold">
-        <span>{title}</span>
-        <span className="rounded-full bg-gray-200 px-2 text-sm">{tickets.length}</span>
+    <div ref={setNodeRef} className={className} data-testid={`column-${status}`}>
+      <ColumnHeader status={status} count={tickets.length} />
+      <div className="column__body">
+        <SortableContext items={tickets.map(t => t.id)} strategy={verticalListSortingStrategy}>
+          {tickets.length === 0 ? (
+            <p className="column__empty">이 칼럼에 티켓이 없습니다</p>
+          ) : (
+            tickets.map(ticket => (
+              <TicketCard
+                key={ticket.id}
+                ticket={ticket}
+                onClick={() => onTicketClick(ticket)}
+              />
+            ))
+          )}
+        </SortableContext>
       </div>
-      {tickets.length === 0 ? (
-        <p className="text-sm text-gray-400">이 칼럼에 티켓이 없습니다</p>
-      ) : (
-        tickets.map((t) => (
-          <TicketCard key={t.id} ticket={t} onClick={() => onTicketClick?.(t)} />
-        ))
-      )}
     </div>
   )
 }

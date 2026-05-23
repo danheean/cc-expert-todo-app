@@ -1,4 +1,9 @@
+'use client'
+
+import { useSortable } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
 import type { Ticket } from '@/shared/types'
+import { PriorityBadge, DueDateBadge } from '@/client/components/ui/Badge'
 
 interface TicketCardProps {
   ticket: Ticket
@@ -6,28 +11,54 @@ interface TicketCardProps {
 }
 
 export default function TicketCard({ ticket, onClick }: TicketCardProps) {
-  const priorityClass = {
-    LOW: 'bg-gray-200 text-gray-700',
-    MEDIUM: 'bg-blue-200 text-blue-700',
-    HIGH: 'bg-red-200 text-red-700',
-  }[ticket.priority]
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: ticket.id })
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+  }
+
+  const className = [
+    'ticket-card',
+    isDragging && 'ticket-card--ghost',
+    ticket.status === 'DONE' && 'ticket-card--done',
+  ]
+    .filter(Boolean)
+    .join(' ')
+
+  function handleKeyDown(e: React.KeyboardEvent) {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault()
+      onClick?.()
+    }
+  }
 
   return (
     <div
+      ref={setNodeRef}
+      style={style}
+      {...attributes}
+      {...listeners}
+      className={className}
       role="button"
+      aria-label={`티켓: ${ticket.title}`}
+      tabIndex={0}
+      data-overdue={ticket.isOverdue === true ? 'true' : undefined}
       onClick={onClick}
-      className={`rounded border p-3 cursor-pointer ${ticket.isOverdue ? 'border-red-500' : 'border-gray-200'}`}
+      onKeyDown={handleKeyDown}
     >
-      <p className="truncate font-medium">{ticket.title}</p>
-      <span className={`inline-block rounded px-2 py-0.5 text-xs ${priorityClass}`}>
-        {ticket.priority}
-      </span>
-      {ticket.dueDate && (
-        <p className="text-xs text-gray-500 mt-1">{ticket.dueDate}</p>
-      )}
-      {ticket.isOverdue && (
-        <span aria-label="overdue" className="text-red-500 text-xs">기한 초과</span>
-      )}
+      <p className="ticket-card__title">{ticket.title}</p>
+      <div className="ticket-card__meta">
+        <PriorityBadge priority={ticket.priority} />
+        <DueDateBadge dueDate={ticket.dueDate} isOverdue={ticket.isOverdue} />
+      </div>
     </div>
   )
 }

@@ -359,10 +359,21 @@
     z-index: var(--z-card-drag);
   }
 
-  /* Overdue highlight */
-  .ticket-card--overdue {
+  /* Overdue highlight — class 또는 data 속성 어느 쪽으로도 적용 */
+  .ticket-card--overdue,
+  .ticket-card[data-overdue='true'] {
     border-left: 3px solid var(--color-danger);
     background: oklch(0.995 0.008 25);
+  }
+
+  /* Done 상태 */
+  .ticket-card--done {
+    opacity: 0.65;
+  }
+
+  .ticket-card--done .ticket-card__title {
+    text-decoration: line-through;
+    color: var(--color-text-muted);
   }
 
   .ticket-card__title {

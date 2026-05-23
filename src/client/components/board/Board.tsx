@@ -1,24 +1,54 @@
 'use client'
 
+import {
+  DndContext,
+  DragOverlay,
+  PointerSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from '@dnd-kit/core'
 import type { BoardData, Ticket } from '@/shared/types'
 import Column from './Column'
+import TicketCard from './TicketCard'
 
 interface BoardProps {
-  boardData: BoardData
-  onTicketClick?: (ticket: Ticket) => void
+  board: BoardData
+  onTicketClick: (ticket: Ticket) => void
+  onDragEnd: (event: DragEndEvent) => void
+  activeTicket: Ticket | null
 }
 
-export default function Board({ boardData, onTicketClick }: BoardProps) {
+export default function Board({ board, onTicketClick, onDragEnd, activeTicket }: BoardProps) {
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+  )
+
   return (
-    <div className="flex h-full">
-      <aside className="w-64 shrink-0 border-r p-4">
-        <Column title="Backlog" tickets={boardData.BACKLOG} onTicketClick={onTicketClick} />
-      </aside>
-      <main className="flex flex-1 gap-4 p-4">
-        <Column title="TODO" tickets={boardData.TODO} onTicketClick={onTicketClick} />
-        <Column title="In Progress" tickets={boardData.IN_PROGRESS} onTicketClick={onTicketClick} />
-        <Column title="Done" tickets={boardData.DONE} onTicketClick={onTicketClick} />
-      </main>
-    </div>
+    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+      <div className="board-body">
+        {/* Backlog 사이드바 */}
+        <div className="board-sidebar" data-testid="board-sidebar">
+          <div className="board-sidebar__header">백로그</div>
+          <div className="board-sidebar__body">
+            <Column status="BACKLOG" tickets={board.BACKLOG} onTicketClick={onTicketClick} />
+          </div>
+        </div>
+
+        {/* 메인 3컬럼 */}
+        <div className="board-main" data-testid="board-main">
+          <div className="board-columns">
+            <Column status="TODO" tickets={board.TODO} onTicketClick={onTicketClick} />
+            <Column status="IN_PROGRESS" tickets={board.IN_PROGRESS} onTicketClick={onTicketClick} />
+            <Column status="DONE" tickets={board.DONE} onTicketClick={onTicketClick} />
+          </div>
+        </div>
+      </div>
+
+      <DragOverlay>
+        {activeTicket ? <TicketCard ticket={activeTicket} onClick={() => {}} /> : null}
+      </DragOverlay>
+    </DndContext>
   )
 }

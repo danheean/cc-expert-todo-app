@@ -6,6 +6,11 @@ import { PriorityBadge, DueDateBadge } from '@/client/components/ui/Badge'
 import Button from '@/client/components/ui/Button'
 import Modal from '@/client/components/ui/Modal'
 import ConfirmDialog from '@/client/components/ui/ConfirmDialog'
+import { DndContext, closestCenter } from '@dnd-kit/core'
+import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import TicketCard from '@/client/components/board/TicketCard'
+import Column from '@/client/components/board/Column'
+import Board from '@/client/components/board/Board'
 
 /* ─────────────────────────────────────────────
    Mock data
@@ -371,6 +376,128 @@ function ConfirmDialogPreview() {
 }
 
 /* ─────────────────────────────────────────────
+   Phase 3 — 목 데이터
+───────────────────────────────────────────── */
+const mkTicket = (
+  id: number,
+  status: Ticket['status'],
+  priority: Ticket['priority'],
+  overrides: Partial<Ticket> = {},
+): Ticket => ({
+  id,
+  title: `${id}번 티켓 — ${priority} 우선순위`,
+  description: null,
+  status,
+  priority,
+  position: id * 1024,
+  plannedStartDate: null,
+  dueDate: null,
+  startedAt: null,
+  completedAt: null,
+  createdAt: '2026-05-01T00:00:00Z',
+  updatedAt: '2026-05-01T00:00:00Z',
+  isOverdue: false,
+  ...overrides,
+})
+
+const PHASE3_BOARD: BoardData = {
+  BACKLOG: [
+    mkTicket(101, 'BACKLOG', 'MEDIUM'),
+    mkTicket(102, 'BACKLOG', 'HIGH', { title: '102번 — HIGH 우선순위 백로그' }),
+  ],
+  TODO: [
+    mkTicket(103, 'TODO', 'LOW'),
+    mkTicket(104, 'TODO', 'HIGH', {
+      title: '104번 — 기한 초과 TODO 티켓',
+      isOverdue: true,
+      dueDate: '2026-05-01',
+    }),
+    mkTicket(105, 'TODO', 'MEDIUM', { dueDate: '2026-12-31' }),
+  ],
+  IN_PROGRESS: [
+    mkTicket(106, 'IN_PROGRESS', 'MEDIUM', { startedAt: '2026-05-20T10:00:00Z' }),
+  ],
+  DONE: [
+    mkTicket(107, 'DONE', 'LOW', {
+      title: '107번 — 완료된 티켓',
+      completedAt: '2026-05-22T17:00:00Z',
+    }),
+  ],
+}
+
+/* ─────────────────────────────────────────────
+   Phase 3 — 미리보기 컴포넌트
+───────────────────────────────────────────── */
+
+/** useSortable / useDroppable 모두 DndContext 필요 — 최소 래퍼 */
+function DndPreviewWrapper({ itemIds, children }: { itemIds: number[]; children: React.ReactNode }) {
+  return (
+    <DndContext collisionDetection={closestCenter} onDragEnd={() => {}}>
+      <SortableContext items={itemIds} strategy={verticalListSortingStrategy}>
+        {children}
+      </SortableContext>
+    </DndContext>
+  )
+}
+
+function TicketCardPreview() {
+  const samples = [
+    ...PHASE3_BOARD.BACKLOG,
+    PHASE3_BOARD.TODO[1], // isOverdue=true
+    PHASE3_BOARD.TODO[2], // dueDate 있음
+    PHASE3_BOARD.DONE[0], // DONE (취소선)
+  ]
+  return (
+    <DndPreviewWrapper itemIds={samples.map(t => t.id)}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+        {samples.map(ticket => (
+          <div key={ticket.id} style={{ width: 220 }}>
+            <TicketCard ticket={ticket} onClick={() => {}} />
+          </div>
+        ))}
+      </div>
+    </DndPreviewWrapper>
+  )
+}
+
+function ColumnPreview() {
+  return (
+    <DndContext collisionDetection={closestCenter} onDragEnd={() => {}}>
+      <div style={{ display: 'flex', gap: 10, height: 420, overflow: 'hidden' }}>
+        {(['TODO', 'IN_PROGRESS', 'DONE'] as const).map(status => (
+          <div key={status} style={{ flex: 1, minWidth: 200, overflow: 'hidden' }}>
+            <Column
+              status={status}
+              tickets={PHASE3_BOARD[status]}
+              onTicketClick={() => {}}
+            />
+          </div>
+        ))}
+      </div>
+    </DndContext>
+  )
+}
+
+function BoardPreview() {
+  return (
+    <div style={{
+      height: 560,
+      overflow: 'hidden',
+      borderRadius: 12,
+      border: '1px solid var(--color-border)',
+      background: 'linear-gradient(150deg, oklch(0.91 0.03 240), oklch(0.84 0.06 245))',
+    }}>
+      <Board
+        board={PHASE3_BOARD}
+        onTicketClick={() => {}}
+        onDragEnd={() => {}}
+        activeTicket={null}
+      />
+    </div>
+  )
+}
+
+/* ─────────────────────────────────────────────
    Page
 ───────────────────────────────────────────── */
 const NAV_PHASES = [
@@ -497,12 +624,16 @@ export default function PreviewPage() {
             phaseId="3-A"
             title="TicketCard"
             file="src/client/components/board/TicketCard.tsx"
-          />
+          >
+            <TicketCardPreview />
+          </PreviewSection>
           <PreviewSection
             phaseId="3-B"
-            title="Column"
+            title="Column (ColumnHeader 포함)"
             file="src/client/components/board/Column.tsx"
-          />
+          >
+            <ColumnPreview />
+          </PreviewSection>
         </PhaseGroup>
 
         {/* ── Phase 4: 기능 컴포넌트 ── */}
@@ -535,7 +666,9 @@ export default function PreviewPage() {
             phaseId="5-A"
             title="Board (DndContext + DragOverlay)"
             file="src/client/components/board/Board.tsx"
-          />
+          >
+            <BoardPreview />
+          </PreviewSection>
           <PreviewSection
             phaseId="5-B"
             title="BoardContainer"
