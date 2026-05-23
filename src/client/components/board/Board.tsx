@@ -8,6 +8,7 @@ import {
   useSensor,
   useSensors,
   type DragEndEvent,
+  type DragStartEvent,
 } from '@dnd-kit/core'
 import type { BoardData, Ticket } from '@/shared/types'
 import Column from './Column'
@@ -17,16 +18,17 @@ interface BoardProps {
   board: BoardData
   onTicketClick: (ticket: Ticket) => void
   onDragEnd: (event: DragEndEvent) => void
+  onDragStart?: (event: DragStartEvent) => void
   activeTicket: Ticket | null
 }
 
-export default function Board({ board, onTicketClick, onDragEnd, activeTicket }: BoardProps) {
+export default function Board({ board, onTicketClick, onDragEnd, onDragStart, activeTicket }: BoardProps) {
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
   )
 
   return (
-    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={onDragStart} onDragEnd={onDragEnd}>
       <div className="board-body">
         {/* Backlog 사이드바 */}
         <div className="board-sidebar" data-testid="board-sidebar">
