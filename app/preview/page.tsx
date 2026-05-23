@@ -11,6 +11,8 @@ import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import TicketCard from '@/client/components/board/TicketCard'
 import Column from '@/client/components/board/Column'
 import Board from '@/client/components/board/Board'
+import TicketForm from '@/client/components/ticket/TicketForm'
+import TicketModal from '@/client/components/ticket/TicketModal'
 
 /* ─────────────────────────────────────────────
    Mock data
@@ -478,22 +480,141 @@ function ColumnPreview() {
   )
 }
 
-function BoardPreview() {
+/* ─────────────────────────────────────────────
+   Phase 4 — 미리보기 컴포넌트
+───────────────────────────────────────────── */
+
+function TicketFormPreview() {
+  const [open, setOpen] = useState(false)
+  const [lastData, setLastData] = useState<string | null>(null)
+
   return (
-    <div style={{
-      height: 560,
-      overflow: 'hidden',
-      borderRadius: 12,
-      border: '1px solid var(--color-border)',
-      background: 'linear-gradient(150deg, oklch(0.91 0.03 240), oklch(0.84 0.06 245))',
-    }}>
-      <Board
-        board={PHASE3_BOARD}
-        onTicketClick={() => {}}
-        onDragEnd={() => {}}
-        activeTicket={null}
-      />
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+        <Button variant="primary" onClick={() => { setLastData(null); setOpen(true) }}>
+          + 티켓 생성
+        </Button>
+        {lastData && (
+          <span style={{
+            fontSize: 12, padding: '4px 10px', borderRadius: 999, fontWeight: 600,
+            background: '#d1fae5', color: '#065f46',
+          }}>
+            ✓ 제출됨
+          </span>
+        )}
+      </div>
+      <p style={{ fontSize: 12, color: '#9ca3af', margin: 0 }}>
+        Zod 검증 · 에러 인라인 표시 · ESC / 배경 클릭으로 닫기
+      </p>
+      {lastData && (
+        <pre style={{
+          background: '#1f2937', borderRadius: 8, padding: '10px 14px',
+          fontSize: 11, color: '#d1fae5', fontFamily: 'ui-monospace, monospace',
+          margin: 0, overflowX: 'auto',
+        }}>
+          {lastData}
+        </pre>
+      )}
+      <Modal isOpen={open} onClose={() => setOpen(false)}>
+        <div className="modal__header">
+          <span style={{ fontWeight: 700, fontSize: 16 }}>새 티켓 생성</span>
+          <Button variant="ghost" size="sm" onClick={() => setOpen(false)}>✕</Button>
+        </div>
+        <div className="modal__body">
+          <TicketForm
+            mode="create"
+            onSubmit={(data) => {
+              setLastData(JSON.stringify(data, null, 2))
+              setOpen(false)
+            }}
+            onCancel={() => setOpen(false)}
+          />
+        </div>
+      </Modal>
     </div>
+  )
+}
+
+function TicketModalPreview() {
+  const [selected, setSelected] = useState<Ticket | null>(null)
+  const [lastAction, setLastAction] = useState<string | null>(null)
+
+  const allTickets = Object.values(PHASE3_BOARD).flat()
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <p style={{ fontSize: 12, color: '#9ca3af', margin: 0 }}>
+        카드를 클릭하면 TicketModal이 열립니다. 편집/삭제 동작을 확인하세요.
+      </p>
+      {lastAction && (
+        <span style={{
+          display: 'inline-block', fontSize: 12, padding: '4px 10px',
+          borderRadius: 999, fontWeight: 600, background: '#eff6ff', color: '#1d4ed8',
+        }}>
+          {lastAction}
+        </span>
+      )}
+      <DndPreviewWrapper itemIds={allTickets.map(t => t.id)}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+          {allTickets.map(ticket => (
+            <div key={ticket.id} style={{ width: 220 }}>
+              <TicketCard ticket={ticket} onClick={() => setSelected(ticket)} />
+            </div>
+          ))}
+        </div>
+      </DndPreviewWrapper>
+      {selected && (
+        <TicketModal
+          ticket={selected}
+          isOpen
+          onClose={() => setSelected(null)}
+          onUpdate={(id, data) => {
+            setLastAction(`onUpdate(${id}, { title: "${data.title ?? '(unchanged)'}" })`)
+            setSelected(null)
+          }}
+          onDelete={(id) => {
+            setLastAction(`onDelete(${id})`)
+            setSelected(null)
+          }}
+        />
+      )}
+    </div>
+  )
+}
+
+/* ─────────────────────────────────────────────
+   Phase 5 (Board) — 카드 클릭 → TicketModal
+───────────────────────────────────────────── */
+
+function BoardPreview() {
+  const [selected, setSelected] = useState<Ticket | null>(null)
+
+  return (
+    <>
+      <div style={{
+        height: 560,
+        overflow: 'hidden',
+        borderRadius: 12,
+        border: '1px solid var(--color-border)',
+        background: 'linear-gradient(150deg, oklch(0.91 0.03 240), oklch(0.84 0.06 245))',
+      }}>
+        <Board
+          board={PHASE3_BOARD}
+          onTicketClick={setSelected}
+          onDragEnd={() => {}}
+          activeTicket={null}
+        />
+      </div>
+      {selected && (
+        <TicketModal
+          ticket={selected}
+          isOpen
+          onClose={() => setSelected(null)}
+          onUpdate={() => setSelected(null)}
+          onDelete={() => setSelected(null)}
+        />
+      )}
+    </>
   )
 }
 
@@ -642,12 +763,16 @@ export default function PreviewPage() {
             phaseId="4-A"
             title="TicketForm"
             file="src/client/components/ticket/TicketForm.tsx"
-          />
+          >
+            <TicketFormPreview />
+          </PreviewSection>
           <PreviewSection
             phaseId="4-B"
             title="TicketModal"
             file="src/client/components/ticket/TicketModal.tsx"
-          />
+          >
+            <TicketModalPreview />
+          </PreviewSection>
           <PreviewSection
             phaseId="4-C"
             title="BoardHeader"

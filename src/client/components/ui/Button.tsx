@@ -18,13 +18,15 @@ export default function Button({
   type = 'button',
   disabled,
   children,
-}: ButtonProps) {
+  ...rest
+}: ButtonProps & React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
     <button
       type={type}
       className={`btn btn--${variant} btn--${size}${isLoading ? ' btn--loading' : ''}`}
       onClick={onClick}
       disabled={disabled || isLoading}
+      {...rest}
     >
       {isLoading ? '처리중...' : children}
     </button>

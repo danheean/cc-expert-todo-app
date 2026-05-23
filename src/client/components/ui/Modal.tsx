@@ -6,9 +6,10 @@ interface ModalProps {
   isOpen: boolean
   onClose: () => void
   children: ReactNode
+  role?: 'dialog' | 'alertdialog'
 }
 
-export default function Modal({ isOpen, onClose, children }: ModalProps) {
+export default function Modal({ isOpen, onClose, children, role = 'dialog' }: ModalProps) {
   useEffect(() => {
     if (!isOpen) return
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -27,7 +28,7 @@ export default function Modal({ isOpen, onClose, children }: ModalProps) {
       onClick={onClose}
     >
       <div
-        role="dialog"
+        role={role}
         aria-modal="true"
         className="modal"
         onClick={e => e.stopPropagation()}

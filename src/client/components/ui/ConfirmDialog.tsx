@@ -12,7 +12,7 @@ interface ConfirmDialogProps {
 
 export default function ConfirmDialog({ isOpen, message, onConfirm, onCancel }: ConfirmDialogProps) {
   return (
-    <Modal isOpen={isOpen} onClose={onCancel}>
+    <Modal isOpen={isOpen} onClose={onCancel} role="alertdialog">
       <div className="modal__body">
         <p>{message}</p>
       </div>
