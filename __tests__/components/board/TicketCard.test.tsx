@@ -147,4 +147,14 @@ describe('TC-COMP-001: TicketCard', () => {
 
     expect(screen.getByTestId('priority-badge')).toHaveAttribute('data-priority', 'HIGH')
   })
+
+  // ── C001-8 ──────────────────────────────────────────────────────────────
+  test('C001-8: 루트 div에 suppressHydrationWarning 적용 — DnD aria-describedby 불일치 대응', () => {
+    const { container } = render(<TicketCard ticket={BASE} />)
+    const rootEl = container.firstChild as HTMLElement
+    // React 19: DOM 노드에 __reactProps$xxx 키로 React props 저장
+    const propsKey = Object.keys(rootEl).find(k => k.startsWith('__reactProps$'))
+    const reactProps = propsKey ? (rootEl as any)[propsKey] : {}
+    expect(reactProps.suppressHydrationWarning).toBe(true)
+  })
 })

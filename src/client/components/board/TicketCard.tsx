@@ -53,6 +53,7 @@ export default function TicketCard({ ticket, onClick }: TicketCardProps) {
       data-overdue={ticket.isOverdue === true ? 'true' : undefined}
       onClick={onClick}
       onKeyDown={handleKeyDown}
+      suppressHydrationWarning
     >
       <p className="ticket-card__title">{ticket.title}</p>
       <div className="ticket-card__meta">

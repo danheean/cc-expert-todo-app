@@ -40,15 +40,7 @@ export const updateTicketSchema = z.object({
     })
     .optional(),
   plannedStartDate: z.string().regex(DATE_REGEX).nullable().optional(),
-  dueDate: z
-    .string()
-    .regex(DATE_REGEX)
-    .refine(
-      (val) => val >= new Date().toISOString().split('T')[0],
-      '종료예정일은 오늘 이후 날짜를 선택해주세요'
-    )
-    .nullable()
-    .optional(),
+  dueDate: z.string().regex(DATE_REGEX).nullable().optional(),
 })
 
 export const reorderTicketSchema = z.object({

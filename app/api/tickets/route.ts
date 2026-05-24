@@ -4,8 +4,8 @@ import { createTicketSchema } from '@/shared/validations/ticket'
 import { withErrorHandler } from '@/server/middleware/errorHandler'
 
 export const GET = withErrorHandler(async () => {
-  const data = await getBoard()
-  return NextResponse.json(data)
+  const { board } = await getBoard()
+  return NextResponse.json(board)
 })
 
 export const POST = withErrorHandler(async (request: Request) => {
