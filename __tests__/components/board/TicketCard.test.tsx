@@ -148,6 +148,22 @@ describe('TC-COMP-001: TicketCard', () => {
     expect(screen.getByTestId('priority-badge')).toHaveAttribute('data-priority', 'HIGH')
   })
 
+  // ── C001-9 ──────────────────────────────────────────────────────────────
+  test('C001-9: description 있음 → ticket-card__description 클래스로 텍스트 노출', () => {
+    render(<TicketCard ticket={{ ...BASE, description: '작업 설명입니다' }} onClick={jest.fn()} />)
+
+    const desc = screen.getByText('작업 설명입니다')
+    expect(desc).toBeInTheDocument()
+    expect(desc).toHaveClass('ticket-card__description')
+  })
+
+  test('C001-9 보완: description=null → 설명 영역 미노출', () => {
+    render(<TicketCard ticket={{ ...BASE, description: null }} onClick={jest.fn()} />)
+
+    expect(screen.queryByText('설명')).not.toBeInTheDocument()
+    expect(document.querySelector('.ticket-card__description')).not.toBeInTheDocument()
+  })
+
   // ── C001-8 ──────────────────────────────────────────────────────────────
   test('C001-8: 루트 div에 suppressHydrationWarning 적용 — DnD aria-describedby 불일치 대응', () => {
     const { container } = render(<TicketCard ticket={BASE} />)

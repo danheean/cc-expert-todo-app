@@ -39,10 +39,10 @@ export default function TicketModal({
 
   return (
     <>
-      <Modal isOpen={isOpen} onClose={onClose}>
+      <Modal isOpen={isOpen} onClose={onClose} labelledBy="ticket-modal-title">
         <div className="modal__header">
-          <h2 className="modal__title">{ticket.title}</h2>
-          <div style={{ display: 'flex', gap: '8px' }}>
+          <h2 id="ticket-modal-title" className="modal__title">{ticket.title}</h2>
+          <div className="modal__header-actions">
             {!isEditing && (
               <Button
                 variant="secondary"
