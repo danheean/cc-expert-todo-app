@@ -17,12 +17,12 @@ jest.mock('@dnd-kit/sortable', () => ({
 // TicketCard를 mock 처리해 useSortable 의존성 제거
 jest.mock('@/client/components/board/TicketCard', () => ({
   __esModule: true,
-  default: ({ ticket, onClick }: { ticket: Ticket; onClick: () => void }) => (
+  default: ({ ticket, onTicketClick }: { ticket: Ticket; onTicketClick: (t: Ticket) => void }) => (
     <div
       data-testid="ticket-card"
       data-ticket-id={String(ticket.id)}
       role="button"
-      onClick={onClick}
+      onClick={() => onTicketClick(ticket)}
     >
       {ticket.title}
     </div>

@@ -48,3 +48,11 @@ export function reorderTicket(data: ReorderTicketInput): Promise<Ticket> {
 export function completeTicket(id: number): Promise<Ticket> {
   return request<Ticket>(`/api/tickets/${id}/complete`, { method: 'PATCH' })
 }
+
+export function duplicateTicket(id: number): Promise<Ticket> {
+  return request<Ticket>(`/api/tickets/${id}/duplicate`, { method: 'POST' })
+}
+
+export function getTicketHistory(month: string): Promise<{ tickets: Ticket[] }> {
+  return request<{ tickets: Ticket[] }>(`/api/tickets/history?month=${encodeURIComponent(month)}`)
+}

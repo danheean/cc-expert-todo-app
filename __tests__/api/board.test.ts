@@ -18,7 +18,8 @@ function makeTicket(overrides: Record<string, unknown> = {}) {
   }
 }
 
-const EMPTY_BOARD = { board: { BACKLOG: [], TODO: [], IN_PROGRESS: [], DONE: [] }, total: 0 }
+// 라우트는 board를 직접 반환 (body = { BACKLOG, TODO, IN_PROGRESS, DONE })
+const EMPTY_BOARD_SERVICE = { board: { BACKLOG: [], TODO: [], IN_PROGRESS: [], DONE: [] }, total: 0 }
 
 describe('TC-API-002: GET /api/tickets — 보드 조회', () => {
   let getBoard: jest.Mock
@@ -29,15 +30,15 @@ describe('TC-API-002: GET /api/tickets — 보드 조회', () => {
   })
 
   test('002-1: 빈 보드 조회 → 200, 4개 빈 배열', async () => {
-    getBoard.mockResolvedValue(EMPTY_BOARD)
+    getBoard.mockResolvedValue(EMPTY_BOARD_SERVICE)
     const res = await GET()
     const body = await res.json()
 
     expect(res.status).toBe(200)
-    expect(body.board.BACKLOG).toEqual([])
-    expect(body.board.TODO).toEqual([])
-    expect(body.board.IN_PROGRESS).toEqual([])
-    expect(body.board.DONE).toEqual([])
+    expect(body.BACKLOG).toEqual([])
+    expect(body.TODO).toEqual([])
+    expect(body.IN_PROGRESS).toEqual([])
+    expect(body.DONE).toEqual([])
   })
 
   test('002-2: 데이터 있는 보드 → 상태별 그룹화', async () => {
@@ -54,10 +55,10 @@ describe('TC-API-002: GET /api/tickets — 보드 조회', () => {
     const body = await res.json()
 
     expect(res.status).toBe(200)
-    expect(body.board.BACKLOG).toHaveLength(1)
-    expect(body.board.TODO).toHaveLength(1)
-    expect(body.board.BACKLOG[0].status).toBe('BACKLOG')
-    expect(body.board.TODO[0].status).toBe('TODO')
+    expect(body.BACKLOG).toHaveLength(1)
+    expect(body.TODO).toHaveLength(1)
+    expect(body.BACKLOG[0].status).toBe('BACKLOG')
+    expect(body.TODO[0].status).toBe('TODO')
   })
 
   test('002-3: 칼럼 내 정렬 — position 오름차순 (서비스에서 보장)', async () => {
@@ -68,10 +69,10 @@ describe('TC-API-002: GET /api/tickets — 보드 조회', () => {
     const res = await GET()
     const body = await res.json()
 
-    expect(body.board.BACKLOG[0].position).toBeLessThan(body.board.BACKLOG[1].position)
+    expect(body.BACKLOG[0].position).toBeLessThan(body.BACKLOG[1].position)
   })
 
-  test('002-4: total 필드 → 표시되는 전체 티켓 수', async () => {
+  test('002-4: 보드 칼럼 구조 → 4개 칼럼 키 존재', async () => {
     getBoard.mockResolvedValue({
       board: { BACKLOG: [makeTicket()], TODO: [makeTicket({ id: 2 })], IN_PROGRESS: [], DONE: [] },
       total: 2,
@@ -79,7 +80,10 @@ describe('TC-API-002: GET /api/tickets — 보드 조회', () => {
     const res = await GET()
     const body = await res.json()
 
-    expect(body.total).toBe(2)
+    expect(body).toHaveProperty('BACKLOG')
+    expect(body).toHaveProperty('TODO')
+    expect(body).toHaveProperty('IN_PROGRESS')
+    expect(body).toHaveProperty('DONE')
   })
 
   test('002-5: Done 24시간 이내 티켓 → Done 칼럼에 포함 (서비스에서 필터링)', async () => {
@@ -89,16 +93,16 @@ describe('TC-API-002: GET /api/tickets — 보드 조회', () => {
     const res = await GET()
     const body = await res.json()
 
-    expect(body.board.DONE).toHaveLength(1)
+    expect(body.DONE).toHaveLength(1)
   })
 
   test('002-6: Done 24시간 초과 티켓 → Done 칼럼에서 제외 (서비스에서 필터링)', async () => {
-    getBoard.mockResolvedValue(EMPTY_BOARD)
+    getBoard.mockResolvedValue(EMPTY_BOARD_SERVICE)
 
     const res = await GET()
     const body = await res.json()
 
-    expect(body.board.DONE).toHaveLength(0)
+    expect(body.DONE).toHaveLength(0)
   })
 
   test('002-7: isOverdue 파생 필드 → 각 티켓에 boolean 포함', async () => {
@@ -112,8 +116,8 @@ describe('TC-API-002: GET /api/tickets — 보드 조회', () => {
     const res = await GET()
     const body = await res.json()
 
-    expect(typeof body.board.BACKLOG[0].isOverdue).toBe('boolean')
-    expect(body.board.BACKLOG[0].isOverdue).toBe(true)
+    expect(typeof body.BACKLOG[0].isOverdue).toBe('boolean')
+    expect(body.BACKLOG[0].isOverdue).toBe(true)
   })
 
   test('002-8: 모든 날짜 필드 포함', async () => {
@@ -125,7 +129,7 @@ describe('TC-API-002: GET /api/tickets — 보드 조회', () => {
 
     const res = await GET()
     const body = await res.json()
-    const t = body.board.BACKLOG[0]
+    const t = body.BACKLOG[0]
 
     expect(t.plannedStartDate).toBe('2026-06-01')
     expect(t.dueDate).toBe('2026-12-31')

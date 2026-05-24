@@ -26,12 +26,21 @@ interface DueDateBadgeProps {
 
 export function DueDateBadge({ dueDate, isOverdue = false }: DueDateBadgeProps) {
   if (!dueDate) return null
+
+  const today = new Date().toISOString().split('T')[0]
+  const isToday = dueDate === today
+
+  const className = [
+    'ticket-card__due',
+    isOverdue && 'ticket-card__due--overdue',
+    !isOverdue && isToday && 'ticket-card__due--today',
+  ]
+    .filter(Boolean)
+    .join(' ')
+
   return (
-    <span
-      className={`ticket-card__due${isOverdue ? ' ticket-card__due--overdue' : ''}`}
-      data-testid="due-date"
-    >
-      {dueDate}
+    <span className={className} data-testid="due-date" data-today={isToday || undefined}>
+      {isToday ? 'D-Day' : dueDate}
     </span>
   )
 }

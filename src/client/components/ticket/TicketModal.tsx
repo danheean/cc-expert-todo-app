@@ -15,6 +15,7 @@ interface TicketModalProps {
   onClose: () => void
   onUpdate: (id: number, data: UpdateTicketInput) => void
   onDelete: (id: number) => void
+  onDuplicate?: (id: number) => void
 }
 
 export default function TicketModal({
@@ -23,6 +24,7 @@ export default function TicketModal({
   onClose,
   onUpdate,
   onDelete,
+  onDuplicate,
 }: TicketModalProps) {
   const [isEditing, setIsEditing] = useState(false)
   const [isConfirmOpen, setIsConfirmOpen] = useState(false)
@@ -50,6 +52,15 @@ export default function TicketModal({
                 onClick={() => setIsEditing(true)}
               >
                 편집
+              </Button>
+            )}
+            {!isEditing && onDuplicate && (
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => onDuplicate(ticket.id)}
+              >
+                복제
               </Button>
             )}
             <Button

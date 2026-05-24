@@ -1,4 +1,4 @@
-import { asc, eq, min } from 'drizzle-orm'
+import { and, asc, desc, eq, gte, lt, min } from 'drizzle-orm'
 import { db } from '@/server/db'
 import { tickets } from '@/server/db/schema'
 import type { CreateTicketInput, UpdateTicketInput, ReorderTicketInput } from '@/shared/validations/ticket'
@@ -98,6 +98,37 @@ export async function deleteTicket(id: number): Promise<boolean> {
     .where(eq(tickets.id, id))
     .returning({ id: tickets.id })
   return !!deleted
+}
+
+export async function getTicketHistory(month: string): Promise<Ticket[]> {
+  const [y, m] = month.split('-').map(Number)
+  const start = new Date(y, m - 1, 1)
+  const end = new Date(y, m, 1)
+
+  return db
+    .select()
+    .from(tickets)
+    .where(
+      and(
+        eq(tickets.status, 'DONE'),
+        gte(tickets.completedAt, start),
+        lt(tickets.completedAt, end),
+      ),
+    )
+    .orderBy(desc(tickets.completedAt))
+}
+
+export async function duplicateTicket(id: number): Promise<Ticket | null> {
+  const original = await getTicketById(id)
+  if (!original) return null
+
+  return createTicket({
+    title: `복사본 — ${original.title}`,
+    description: original.description ?? undefined,
+    priority: original.priority as 'LOW' | 'MEDIUM' | 'HIGH',
+    plannedStartDate: original.plannedStartDate ?? undefined,
+    dueDate: original.dueDate ?? undefined,
+  })
 }
 
 export async function reorderTicket(input: ReorderTicketInput): Promise<{

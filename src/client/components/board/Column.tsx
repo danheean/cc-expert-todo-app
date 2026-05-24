@@ -10,9 +10,10 @@ interface ColumnProps {
   status: TicketStatus
   tickets: Ticket[]
   onTicketClick: (ticket: Ticket) => void
+  onTitleUpdate?: (id: number, title: string) => Promise<void>
 }
 
-export default function Column({ status, tickets, onTicketClick }: ColumnProps) {
+export default function Column({ status, tickets, onTicketClick, onTitleUpdate }: ColumnProps) {
   const { setNodeRef, isOver } = useDroppable({ id: status })
 
   const className = ['column', isOver && 'column--drag-over']
@@ -32,6 +33,7 @@ export default function Column({ status, tickets, onTicketClick }: ColumnProps) 
                 key={ticket.id}
                 ticket={ticket}
                 onTicketClick={onTicketClick}
+                onTitleUpdate={onTitleUpdate}
               />
             ))
           )}

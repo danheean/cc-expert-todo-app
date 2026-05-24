@@ -1,8 +1,8 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useCallback } from 'react'
 import type { DragEndEvent } from '@dnd-kit/core'
-import type { BoardData, Ticket } from '@/shared/types'
+import type { BoardData, Ticket, TicketPriority } from '@/shared/types'
 import type { CreateTicketInput, UpdateTicketInput } from '@/shared/validations/ticket'
 // TicketForm onSubmit은 create/edit 모두 가능한 유니온 — 생성 컨텍스트에서는 CreateTicketInput만 온다
 type TicketFormSubmitData = CreateTicketInput | UpdateTicketInput
@@ -12,14 +12,14 @@ import { applySearch } from '@/client/utils/boardSearch'
 import Board from './Board'
 import BoardHeader from './BoardHeader'
 import FilterBar from './FilterBar'
+import type { ActiveFilter, PriorityFilter } from './FilterBar'
+import BacklogCalendar from './BacklogCalendar'
 import Modal from '@/client/components/ui/Modal'
 import Button from '@/client/components/ui/Button'
 import dynamic from 'next/dynamic'
 
 const TicketForm = dynamic(() => import('@/client/components/ticket/TicketForm'))
 const TicketModal = dynamic(() => import('@/client/components/ticket/TicketModal'))
-
-type ActiveFilter = 'all' | 'thisWeek' | 'overdue'
 
 interface BoardContainerProps {
   initialData: BoardData
@@ -65,6 +65,17 @@ function applyFilter(board: BoardData, filter: ActiveFilter): BoardData {
   }
 }
 
+function applyPriorityFilter(board: BoardData, priority: PriorityFilter): BoardData {
+  if (priority === 'all') return board
+  const keep = (t: Ticket) => t.priority === priority
+  return {
+    BACKLOG: board.BACKLOG.filter(keep),
+    TODO: board.TODO.filter(keep),
+    IN_PROGRESS: board.IN_PROGRESS.filter(keep),
+    DONE: board.DONE.filter(keep),
+  }
+}
+
 // ──────────────────────────────────────────────
 // Position 계산 (중간값 알고리즘)
 // ──────────────────────────────────────────────
@@ -101,16 +112,21 @@ function calcPosition(
 // Component
 // ──────────────────────────────────────────────
 export default function BoardContainer({ initialData }: BoardContainerProps) {
-  const { board, isLoading, error, create, update, remove, reorder, complete } =
+  const { board, isLoading, error, create, update, remove, reorder, complete, duplicate } =
     useTickets(initialData)
 
   const [activeTicket, setActiveTicket] = useState<Ticket | null>(null)
   const [selectedTicket, setSelectedTicket] = useState<Ticket | null>(null)
   const [isCreating, setIsCreating] = useState(false)
   const [activeFilter, setActiveFilter] = useState<ActiveFilter>('all')
+  const [priorityFilter, setPriorityFilter] = useState<PriorityFilter>('all')
   const [searchQuery, setSearchQuery] = useState('')
 
-  const filteredBoard = useMemo(() => applyFilter(board, activeFilter), [board, activeFilter])
+  const filteredBoard = useMemo(() => {
+    const byTime = applyFilter(board, activeFilter)
+    return applyPriorityFilter(byTime, priorityFilter)
+  }, [board, activeFilter, priorityFilter])
+
   const visibleBoard = useMemo(() => applySearch(filteredBoard, searchQuery), [filteredBoard, searchQuery])
 
   const filterCounts = useMemo(() => ({
@@ -173,6 +189,18 @@ export default function BoardContainer({ initialData }: BoardContainerProps) {
     setSelectedTicket(null)
   }
 
+  async function handleDuplicate(id: number) {
+    await duplicate(id)
+    setSelectedTicket(null)
+  }
+
+  const handleTitleUpdate = useCallback(
+    async (id: number, title: string) => {
+      await update(id, { title })
+    },
+    [update],
+  )
+
   return (
     <div className="board-root">
       <BoardHeader
@@ -187,10 +215,14 @@ export default function BoardContainer({ initialData }: BoardContainerProps) {
         onDragEnd={handleDragEnd}
         onDragStart={handleDragStart}
         activeTicket={activeTicket}
+        onTitleUpdate={handleTitleUpdate}
+        calendar={<BacklogCalendar />}
         filterBar={
           <FilterBar
             activeFilter={activeFilter}
             onFilterChange={setActiveFilter}
+            priorityFilter={priorityFilter}
+            onPriorityFilterChange={p => setPriorityFilter(p as TicketPriority | 'all')}
             counts={filterCounts}
           />
         }
@@ -226,6 +258,7 @@ export default function BoardContainer({ initialData }: BoardContainerProps) {
           onClose={() => setSelectedTicket(null)}
           onUpdate={handleUpdate}
           onDelete={handleDelete}
+          onDuplicate={handleDuplicate}
         />
       )}
     </div>

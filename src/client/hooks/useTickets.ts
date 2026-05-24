@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useCallback, useRef } from 'react'
-import { getBoard, createTicket, updateTicket, removeTicket, reorderTicket, completeTicket } from '@/client/api/ticketApi'
+import { getBoard, createTicket, updateTicket, removeTicket, reorderTicket, completeTicket, duplicateTicket } from '@/client/api/ticketApi'
 import type { BoardData, Ticket } from '@/shared/types'
 import type { CreateTicketInput, UpdateTicketInput } from '@/shared/validations/ticket'
 
@@ -93,7 +93,16 @@ export function useTickets(initialData: BoardData) {
     []
   )
 
-  return { board, setBoard, isLoading, error, create, update, remove, reorder, complete }
+  const duplicate = useCallback(
+    (id: number) =>
+      run(async () => {
+        await duplicateTicket(id)
+        await refreshBoard()
+      }),
+    []
+  )
+
+  return { board, setBoard, isLoading, error, create, update, remove, reorder, complete, duplicate }
 }
 
 // ──────────────────────────────────────────────

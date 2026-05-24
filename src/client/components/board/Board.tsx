@@ -22,11 +22,22 @@ interface BoardProps {
   onDragStart?: (event: DragStartEvent) => void
   activeTicket: Ticket | null
   filterBar?: ReactNode
+  calendar?: ReactNode
+  onTitleUpdate?: (id: number, title: string) => Promise<void>
 }
 
 const POINTER_SENSOR_OPTIONS = { activationConstraint: { distance: 5 } }
 
-export default function Board({ board, onTicketClick, onDragEnd, onDragStart, activeTicket, filterBar }: BoardProps) {
+export default function Board({
+  board,
+  onTicketClick,
+  onDragEnd,
+  onDragStart,
+  activeTicket,
+  filterBar,
+  calendar,
+  onTitleUpdate,
+}: BoardProps) {
   const sensors = useSensors(
     useSensor(PointerSensor, POINTER_SENSOR_OPTIONS),
   )
@@ -36,17 +47,27 @@ export default function Board({ board, onTicketClick, onDragEnd, onDragStart, ac
       <div className="board-body">
         {/* Backlog 사이드바 */}
         <div className="board-sidebar" data-testid="board-sidebar">
-          <div className="board-sidebar__body">
-            <Column status="BACKLOG" tickets={board.BACKLOG} onTicketClick={onTicketClick} />
+          <div className="board-sidebar__column">
+            <Column
+              status="BACKLOG"
+              tickets={board.BACKLOG}
+              onTicketClick={onTicketClick}
+              onTitleUpdate={onTitleUpdate}
+            />
           </div>
+          {calendar && (
+            <div className="board-sidebar__calendar">
+              {calendar}
+            </div>
+          )}
         </div>
 
         {/* 메인: 필터 + 3컬럼 */}
         <div className="board-main" data-testid="board-main">
           {filterBar}
           <div className="board-columns">
-            <Column status="TODO" tickets={board.TODO} onTicketClick={onTicketClick} />
-            <Column status="IN_PROGRESS" tickets={board.IN_PROGRESS} onTicketClick={onTicketClick} />
+            <Column status="TODO" tickets={board.TODO} onTicketClick={onTicketClick} onTitleUpdate={onTitleUpdate} />
+            <Column status="IN_PROGRESS" tickets={board.IN_PROGRESS} onTicketClick={onTicketClick} onTitleUpdate={onTitleUpdate} />
             <Column status="DONE" tickets={board.DONE} onTicketClick={onTicketClick} />
           </div>
         </div>

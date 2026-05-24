@@ -204,7 +204,9 @@
     flex-direction: column;
   }
 
-  /* BACKLOG column inside sidebar: transparent, flush */
+  /* BACKLOG column inside sidebar column slot: transparent, flush */
+  .board-sidebar__column .column,
+  /* legacy selector */
   .board-sidebar .column {
     flex: 1;
     background: transparent;
@@ -795,5 +797,328 @@
 
   .detail-row__value--empty {
     color: var(--color-text-muted);
+  }
+
+  /* ── Filter bar rows (time + priority) ── */
+  .filter-bar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-2) var(--space-4);
+    background: var(--color-surface-raised);
+    border-bottom: 1px solid var(--color-lane-divider);
+    flex-shrink: 0;
+  }
+
+  .filter-bar__row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  .filter-btn--priority-high.filter-btn--active {
+    color: oklch(0.4 0.2 25);
+    border-color: oklch(0.65 0.2 25);
+    background: oklch(0.97 0.04 25 / 0.9);
+  }
+
+  .filter-btn--priority-medium.filter-btn--active {
+    color: oklch(0.38 0.15 55);
+    border-color: oklch(0.72 0.14 55);
+    background: oklch(0.97 0.04 55 / 0.9);
+  }
+
+  .filter-btn--priority-low.filter-btn--active {
+    color: oklch(0.35 0.14 150);
+    border-color: oklch(0.68 0.14 150);
+    background: oklch(0.97 0.04 150 / 0.9);
+  }
+
+  /* ── Due-today badge ── */
+  .ticket-card__due--today {
+    color: oklch(0.52 0.18 55);
+    font-weight: 700;
+    background: oklch(0.97 0.06 55);
+    padding: 1px 6px;
+    border-radius: var(--radius-full);
+  }
+
+  /* ── Inline title edit ── */
+  .ticket-card__title-row {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-1);
+    margin-bottom: var(--space-2);
+  }
+
+  .ticket-card__title-row .ticket-card__title {
+    margin-bottom: 0;
+    flex: 1;
+  }
+
+  .ticket-card__edit-btn {
+    flex-shrink: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: var(--radius-sm);
+    border: none;
+    background: transparent;
+    color: var(--color-text-muted);
+    font-size: 12px;
+    cursor: pointer;
+    padding: 0;
+    line-height: 1;
+    transition: color var(--duration-fast) var(--ease-std), background var(--duration-fast) var(--ease-std);
+  }
+
+  .ticket-card:hover .ticket-card__edit-btn {
+    display: flex;
+  }
+
+  .ticket-card__edit-btn:hover {
+    color: var(--color-primary);
+    background: var(--color-primary-subtle);
+  }
+
+  .ticket-card__title-input {
+    flex: 1;
+    font-size: var(--text-body);
+    font-weight: 500;
+    font-family: var(--font-sans);
+    color: var(--color-text-primary);
+    background: var(--color-surface-raised);
+    border: 1.5px solid var(--color-primary);
+    border-radius: var(--radius-sm);
+    padding: 1px var(--space-2);
+    outline: none;
+    width: 100%;
+    line-height: var(--leading-tight);
+    box-shadow: 0 0 0 3px oklch(0.575 0.205 257 / 0.15);
+  }
+
+  /* ── Sidebar: column (scroll) + calendar (fixed) ── */
+  .board-sidebar__column {
+    flex: 1;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .board-sidebar__calendar {
+    flex-shrink: 0;
+    border-top: 1px solid var(--color-lane-divider);
+    background: oklch(0.975 0.005 250);
+  }
+
+  /* ── Backlog Calendar ── */
+  .backlog-calendar {
+    padding: var(--space-3) var(--space-3) var(--space-2);
+    font-size: var(--text-body);
+  }
+
+  .backlog-calendar__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--space-2);
+  }
+
+  .backlog-calendar__month {
+    font-size: var(--text-body);
+    font-weight: 700;
+    color: var(--color-text-primary);
+  }
+
+  .backlog-calendar__nav {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .backlog-calendar__nav-btn,
+  .backlog-calendar__today-btn {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    color: var(--color-text-secondary);
+    font-size: var(--text-body);
+    font-family: var(--font-sans);
+    font-weight: 600;
+    padding: 2px var(--space-2);
+    border-radius: var(--radius-sm);
+    transition: background var(--duration-fast) var(--ease-std);
+    line-height: 1;
+  }
+
+  .backlog-calendar__nav-btn {
+    font-size: var(--text-sm);
+    padding: 2px var(--space-1);
+  }
+
+  .backlog-calendar__nav-btn:hover,
+  .backlog-calendar__today-btn:hover {
+    background: oklch(0 0 0 / 0.07);
+    color: var(--color-text-primary);
+  }
+
+  .backlog-calendar__grid {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  .backlog-calendar__day-label {
+    text-align: center;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    padding-bottom: var(--space-1);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .backlog-calendar__cell {
+    text-align: center;
+    padding: 1px;
+    position: relative;
+  }
+
+  .backlog-calendar__cell--empty {
+    background: transparent;
+  }
+
+  .backlog-calendar__day-btn {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    aspect-ratio: 1;
+    border: none;
+    background: transparent;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 10px;
+    font-family: var(--font-sans);
+    color: var(--color-text-primary);
+    transition: background var(--duration-fast) var(--ease-std);
+    padding: 0;
+    line-height: 1;
+    gap: 2px;
+  }
+
+  .backlog-calendar__day-btn:hover {
+    background: oklch(0 0 0 / 0.07);
+  }
+
+  .backlog-calendar__cell--today .backlog-calendar__day-btn {
+    background: var(--color-primary);
+    color: var(--color-text-inverted);
+    font-weight: 700;
+    border-radius: 50%;
+  }
+
+  .backlog-calendar__cell--selected .backlog-calendar__day-btn {
+    background: var(--color-primary-subtle);
+    color: var(--color-primary);
+    font-weight: 700;
+  }
+
+  .backlog-calendar__cell--today.backlog-calendar__cell--selected .backlog-calendar__day-btn {
+    background: var(--color-primary);
+    color: var(--color-text-inverted);
+  }
+
+  .backlog-calendar__dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--color-primary);
+    flex-shrink: 0;
+  }
+
+  .backlog-calendar__cell--today .backlog-calendar__dot {
+    background: var(--color-text-inverted);
+  }
+
+  .backlog-calendar__loading {
+    text-align: center;
+    font-size: var(--text-body);
+    color: var(--color-text-muted);
+    padding: var(--space-2) 0;
+  }
+
+  /* ── Calendar Day Panel ── */
+  .calendar-day-panel {
+    margin-top: var(--space-2);
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--color-border-subtle);
+  }
+
+  .calendar-day-panel__header {
+    font-size: var(--text-body);
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    margin-bottom: var(--space-1);
+  }
+
+  .calendar-day-panel__empty {
+    font-size: var(--text-body);
+    color: var(--color-text-muted);
+    text-align: center;
+    padding: var(--space-2) 0;
+  }
+
+  .calendar-day-panel__list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    max-height: 100px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  .calendar-day-panel__item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-body);
+    color: var(--color-text-primary);
+  }
+
+  .calendar-day-panel__bullet {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--color-status-done);
+    flex-shrink: 0;
+  }
+
+  .calendar-day-panel__title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* ── Board error ── */
+  .board-error {
+    position: fixed;
+    bottom: var(--space-4);
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--color-danger);
+    color: var(--color-text-inverted);
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-md);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    z-index: var(--z-toast);
+    box-shadow: var(--shadow-card-hover);
   }
 }
