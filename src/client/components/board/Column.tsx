@@ -20,7 +20,7 @@ export default function Column({ status, tickets, onTicketClick }: ColumnProps) 
     .join(' ')
 
   return (
-    <div ref={setNodeRef} className={className} data-testid={`column-${status}`}>
+    <div ref={setNodeRef} className={className} data-status={status} data-testid={`column-${status}`}>
       <ColumnHeader status={status} count={tickets.length} />
       <div className="column__body">
         <SortableContext items={tickets.map(t => t.id)} strategy={verticalListSortingStrategy}>

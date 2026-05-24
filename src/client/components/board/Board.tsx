@@ -11,6 +11,7 @@ import {
   type DragStartEvent,
 } from '@dnd-kit/core'
 import type { BoardData, Ticket } from '@/shared/types'
+import type { ReactNode } from 'react'
 import Column from './Column'
 import TicketCard from './TicketCard'
 
@@ -20,9 +21,10 @@ interface BoardProps {
   onDragEnd: (event: DragEndEvent) => void
   onDragStart?: (event: DragStartEvent) => void
   activeTicket: Ticket | null
+  filterBar?: ReactNode
 }
 
-export default function Board({ board, onTicketClick, onDragEnd, onDragStart, activeTicket }: BoardProps) {
+export default function Board({ board, onTicketClick, onDragEnd, onDragStart, activeTicket, filterBar }: BoardProps) {
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
   )
@@ -32,14 +34,14 @@ export default function Board({ board, onTicketClick, onDragEnd, onDragStart, ac
       <div className="board-body">
         {/* Backlog 사이드바 */}
         <div className="board-sidebar" data-testid="board-sidebar">
-          <div className="board-sidebar__header">백로그</div>
           <div className="board-sidebar__body">
             <Column status="BACKLOG" tickets={board.BACKLOG} onTicketClick={onTicketClick} />
           </div>
         </div>
 
-        {/* 메인 3컬럼 */}
+        {/* 메인: 필터 + 3컬럼 */}
         <div className="board-main" data-testid="board-main">
+          {filterBar}
           <div className="board-columns">
             <Column status="TODO" tickets={board.TODO} onTicketClick={onTicketClick} />
             <Column status="IN_PROGRESS" tickets={board.IN_PROGRESS} onTicketClick={onTicketClick} />
