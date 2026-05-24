@@ -41,6 +41,7 @@ Thumbs.db
 
 # Claude Code
 .claude/
+.agents/
 
 # Screenshots & Playwright artifacts
 screenshots/
