@@ -8,6 +8,7 @@ import type { CreateTicketInput, UpdateTicketInput } from '@/shared/validations/
 type TicketFormSubmitData = CreateTicketInput | UpdateTicketInput
 import { POSITION_GAP } from '@/shared/constants'
 import { useTickets } from '@/client/hooks/useTickets'
+import { applySearch } from '@/client/utils/boardSearch'
 import Board from './Board'
 import BoardHeader from './BoardHeader'
 import FilterBar from './FilterBar'
@@ -105,8 +106,10 @@ export default function BoardContainer({ initialData }: BoardContainerProps) {
   const [selectedTicket, setSelectedTicket] = useState<Ticket | null>(null)
   const [isCreating, setIsCreating] = useState(false)
   const [activeFilter, setActiveFilter] = useState<ActiveFilter>('all')
+  const [searchQuery, setSearchQuery] = useState('')
 
   const filteredBoard = useMemo(() => applyFilter(board, activeFilter), [board, activeFilter])
+  const visibleBoard = useMemo(() => applySearch(filteredBoard, searchQuery), [filteredBoard, searchQuery])
 
   const filterCounts = useMemo(() => ({
     thisWeek: [...board.TODO, ...board.IN_PROGRESS].filter(isThisWeek).length,
@@ -170,25 +173,26 @@ export default function BoardContainer({ initialData }: BoardContainerProps) {
 
   return (
     <div className="board-root">
-      <BoardHeader onCreateClick={() => setIsCreating(true)} />
+      <BoardHeader
+        onCreateClick={() => setIsCreating(true)}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+      />
 
-      <div className="board-body-wrapper">
-        <div className="board-filter-bar">
+      <Board
+        board={visibleBoard}
+        onTicketClick={setSelectedTicket}
+        onDragEnd={handleDragEnd}
+        onDragStart={handleDragStart}
+        activeTicket={activeTicket}
+        filterBar={
           <FilterBar
             activeFilter={activeFilter}
             onFilterChange={setActiveFilter}
             counts={filterCounts}
           />
-        </div>
-
-        <Board
-          board={filteredBoard}
-          onTicketClick={setSelectedTicket}
-          onDragEnd={handleDragEnd}
-          onDragStart={handleDragStart}
-          activeTicket={activeTicket}
-        />
-      </div>
+        }
+      />
 
       {error && (
         <div role="alert" className="board-error">
@@ -199,7 +203,7 @@ export default function BoardContainer({ initialData }: BoardContainerProps) {
       {/* 생성 모달 */}
       <Modal isOpen={isCreating} onClose={() => setIsCreating(false)}>
         <div className="modal__header">
-          <span style={{ fontWeight: 700, fontSize: 16 }}>새 업무 만들기</span>
+          <span style={{ fontWeight: 700, fontSize: 14 }}>새 업무 만들기</span>
           <Button variant="ghost" size="sm" onClick={() => setIsCreating(false)}>✕</Button>
         </div>
         <div className="modal__body">

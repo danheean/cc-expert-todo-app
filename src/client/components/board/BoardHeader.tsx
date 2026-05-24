@@ -1,22 +1,19 @@
 'use client'
 
 import Button from '@/client/components/ui/Button'
+import SearchBar from './SearchBar'
 
 interface BoardHeaderProps {
   onCreateClick: () => void
+  searchQuery: string
+  onSearchChange: (v: string) => void
 }
 
-export default function BoardHeader({ onCreateClick }: BoardHeaderProps) {
+export default function BoardHeader({ onCreateClick, searchQuery, onSearchChange }: BoardHeaderProps) {
   return (
     <header className="board-header">
       <span className="board-header__logo">Tika</span>
-      <input
-        type="text"
-        placeholder="검색 (준비 중)"
-        disabled
-        className="board-header__search"
-        aria-label="티켓 검색"
-      />
+      <SearchBar value={searchQuery} onChange={onSearchChange} />
       <Button variant="primary" size="sm" onClick={onCreateClick}>
         + 새 업무
       </Button>

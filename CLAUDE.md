@@ -119,6 +119,7 @@ tika/
 - 데이터 모델: /docs/DATA_MODEL.md
 - 컴포넌트 명세: /docs/COMPONENT_SPEC.md
 - 테스트 케이스: /docs/TEST_CASES.md
+- 디자인 시스템: /docs/DESIGN-KRDS.md (UI 구현 시 반드시 참조 — 색상, 타이포그래피, 컴포넌트 명세)
 
 ## 아키텍처 핵심 규칙
 
