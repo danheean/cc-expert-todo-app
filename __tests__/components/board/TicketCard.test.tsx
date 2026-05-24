@@ -51,7 +51,7 @@ function getCard() {
 describe('TC-COMP-001: TicketCard', () => {
   // ── C001-1 ──────────────────────────────────────────────────────────────
   test('C001-1: 기본 렌더링 — 제목, 우선순위 뱃지, 종료예정일 표시', () => {
-    render(<TicketCard ticket={BASE} onClick={jest.fn()} />)
+    render(<TicketCard ticket={BASE} onTicketClick={jest.fn()} />)
 
     // 제목
     expect(screen.getByText('기본 티켓 제목')).toBeInTheDocument()
@@ -65,53 +65,54 @@ describe('TC-COMP-001: TicketCard', () => {
 
   // ── C001-2 ──────────────────────────────────────────────────────────────
   test('C001-2: isOverdue=true → 카드에 data-overdue="true" 속성', () => {
-    render(<TicketCard ticket={{ ...BASE, isOverdue: true }} onClick={jest.fn()} />)
+    render(<TicketCard ticket={{ ...BASE, isOverdue: true }} onTicketClick={jest.fn()} />)
 
     expect(getCard()).toHaveAttribute('data-overdue', 'true')
   })
 
   test('C001-2 보완: isOverdue=false → data-overdue 속성 없음', () => {
-    render(<TicketCard ticket={{ ...BASE, isOverdue: false }} onClick={jest.fn()} />)
+    render(<TicketCard ticket={{ ...BASE, isOverdue: false }} onTicketClick={jest.fn()} />)
 
     expect(getCard()).not.toHaveAttribute('data-overdue')
   })
 
   // ── C001-3 ──────────────────────────────────────────────────────────────
   test('C001-3: status=DONE → ticket-card--done 클래스 적용', () => {
-    render(<TicketCard ticket={{ ...BASE, status: 'DONE' }} onClick={jest.fn()} />)
+    render(<TicketCard ticket={{ ...BASE, status: 'DONE' }} onTicketClick={jest.fn()} />)
 
     expect(getCard()).toHaveClass('ticket-card--done')
   })
 
   test('C001-3 보완: status=TODO → ticket-card--done 클래스 없음', () => {
-    render(<TicketCard ticket={{ ...BASE, status: 'TODO' }} onClick={jest.fn()} />)
+    render(<TicketCard ticket={{ ...BASE, status: 'TODO' }} onTicketClick={jest.fn()} />)
 
     expect(getCard()).not.toHaveClass('ticket-card--done')
   })
 
   // ── C001-4 ──────────────────────────────────────────────────────────────
   test('C001-4: dueDate=null → 날짜 영역 미표시', () => {
-    render(<TicketCard ticket={{ ...BASE, dueDate: null }} onClick={jest.fn()} />)
+    render(<TicketCard ticket={{ ...BASE, dueDate: null }} onTicketClick={jest.fn()} />)
 
     // 날짜가 DOM에 존재하지 않아야 한다
     expect(screen.queryByTestId('due-date')).not.toBeInTheDocument()
   })
 
   test('C001-4 보완: dueDate가 있으면 날짜 표시', () => {
-    render(<TicketCard ticket={BASE} onClick={jest.fn()} />)
+    render(<TicketCard ticket={BASE} onTicketClick={jest.fn()} />)
 
     expect(screen.getByTestId('due-date')).toBeInTheDocument()
     expect(screen.getByText('2026-12-31')).toBeInTheDocument()
   })
 
   // ── C001-5 ──────────────────────────────────────────────────────────────
-  test('C001-5: 카드 클릭 → onClick 호출', async () => {
-    const onClick = jest.fn()
-    render(<TicketCard ticket={BASE} onClick={onClick} />)
+  test('C001-5: 카드 클릭 → onTicketClick 호출', async () => {
+    const onTicketClick = jest.fn()
+    render(<TicketCard ticket={BASE} onTicketClick={onTicketClick} />)
 
     await userEvent.click(getCard())
 
-    expect(onClick).toHaveBeenCalledTimes(1)
+    expect(onTicketClick).toHaveBeenCalledTimes(1)
+    expect(onTicketClick).toHaveBeenCalledWith(BASE)
   })
 
   test('C001-5 보완: onClick 미전달 시 클릭해도 에러 없음', async () => {
@@ -123,7 +124,7 @@ describe('TC-COMP-001: TicketCard', () => {
   // ── C001-6 ──────────────────────────────────────────────────────────────
   test('C001-6: 200자 긴 제목 → ticket-card__title 클래스(말줄임) 적용', () => {
     const longTitle = '가'.repeat(200)
-    render(<TicketCard ticket={{ ...BASE, title: longTitle }} onClick={jest.fn()} />)
+    render(<TicketCard ticket={{ ...BASE, title: longTitle }} onTicketClick={jest.fn()} />)
 
     // ticket-card__title 클래스가 말줄임(-webkit-line-clamp) CSS를 담당한다
     expect(screen.getByText(longTitle)).toHaveClass('ticket-card__title')
@@ -131,26 +132,26 @@ describe('TC-COMP-001: TicketCard', () => {
 
   // ── C001-7 ──────────────────────────────────────────────────────────────
   test('C001-7: LOW → 뱃지 data-priority="LOW"', () => {
-    render(<TicketCard ticket={{ ...BASE, priority: 'LOW' }} onClick={jest.fn()} />)
+    render(<TicketCard ticket={{ ...BASE, priority: 'LOW' }} onTicketClick={jest.fn()} />)
 
     expect(screen.getByTestId('priority-badge')).toHaveAttribute('data-priority', 'LOW')
   })
 
   test('C001-7: MEDIUM → 뱃지 data-priority="MEDIUM"', () => {
-    render(<TicketCard ticket={{ ...BASE, priority: 'MEDIUM' }} onClick={jest.fn()} />)
+    render(<TicketCard ticket={{ ...BASE, priority: 'MEDIUM' }} onTicketClick={jest.fn()} />)
 
     expect(screen.getByTestId('priority-badge')).toHaveAttribute('data-priority', 'MEDIUM')
   })
 
   test('C001-7: HIGH → 뱃지 data-priority="HIGH"', () => {
-    render(<TicketCard ticket={{ ...BASE, priority: 'HIGH' }} onClick={jest.fn()} />)
+    render(<TicketCard ticket={{ ...BASE, priority: 'HIGH' }} onTicketClick={jest.fn()} />)
 
     expect(screen.getByTestId('priority-badge')).toHaveAttribute('data-priority', 'HIGH')
   })
 
   // ── C001-9 ──────────────────────────────────────────────────────────────
   test('C001-9: description 있음 → ticket-card__description 클래스로 텍스트 노출', () => {
-    render(<TicketCard ticket={{ ...BASE, description: '작업 설명입니다' }} onClick={jest.fn()} />)
+    render(<TicketCard ticket={{ ...BASE, description: '작업 설명입니다' }} onTicketClick={jest.fn()} />)
 
     const desc = screen.getByText('작업 설명입니다')
     expect(desc).toBeInTheDocument()
@@ -158,7 +159,7 @@ describe('TC-COMP-001: TicketCard', () => {
   })
 
   test('C001-9 보완: description=null → 설명 영역 미노출', () => {
-    render(<TicketCard ticket={{ ...BASE, description: null }} onClick={jest.fn()} />)
+    render(<TicketCard ticket={{ ...BASE, description: null }} onTicketClick={jest.fn()} />)
 
     expect(screen.queryByText('설명')).not.toBeInTheDocument()
     expect(document.querySelector('.ticket-card__description')).not.toBeInTheDocument()

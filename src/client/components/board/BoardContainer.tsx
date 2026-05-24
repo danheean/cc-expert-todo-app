@@ -14,8 +14,10 @@ import BoardHeader from './BoardHeader'
 import FilterBar from './FilterBar'
 import Modal from '@/client/components/ui/Modal'
 import Button from '@/client/components/ui/Button'
-import TicketForm from '@/client/components/ticket/TicketForm'
-import TicketModal from '@/client/components/ticket/TicketModal'
+import dynamic from 'next/dynamic'
+
+const TicketForm = dynamic(() => import('@/client/components/ticket/TicketForm'))
+const TicketModal = dynamic(() => import('@/client/components/ticket/TicketModal'))
 
 type ActiveFilter = 'all' | 'thisWeek' | 'overdue'
 

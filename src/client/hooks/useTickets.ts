@@ -1,7 +1,7 @@
 'use client'
 
-import { useState, useCallback } from 'react'
-import * as ticketApi from '@/client/api/ticketApi'
+import { useState, useCallback, useRef } from 'react'
+import { getBoard, createTicket, updateTicket, removeTicket, reorderTicket, completeTicket } from '@/client/api/ticketApi'
 import type { BoardData, Ticket } from '@/shared/types'
 import type { CreateTicketInput, UpdateTicketInput } from '@/shared/validations/ticket'
 
@@ -9,11 +9,14 @@ export type ReorderableStatus = 'BACKLOG' | 'TODO' | 'IN_PROGRESS'
 
 export function useTickets(initialData: BoardData) {
   const [board, setBoard] = useState<BoardData>(initialData)
+  const boardRef = useRef(board)
+  boardRef.current = board
+
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   async function refreshBoard() {
-    const fresh = await ticketApi.getBoard()
+    const fresh = await getBoard()
     setBoard(fresh)
   }
 
@@ -32,7 +35,7 @@ export function useTickets(initialData: BoardData) {
   const create = useCallback(
     (data: CreateTicketInput) =>
       run(async () => {
-        await ticketApi.createTicket(data)
+        await createTicket(data)
         await refreshBoard()
       }),
     []
@@ -41,7 +44,7 @@ export function useTickets(initialData: BoardData) {
   const update = useCallback(
     (id: number, data: UpdateTicketInput) =>
       run(async () => {
-        await ticketApi.updateTicket(id, data)
+        await updateTicket(id, data)
         await refreshBoard()
       }),
     []
@@ -50,7 +53,7 @@ export function useTickets(initialData: BoardData) {
   const remove = useCallback(
     (id: number) =>
       run(async () => {
-        await ticketApi.removeTicket(id)
+        await removeTicket(id)
         await refreshBoard()
       }),
     []
@@ -60,34 +63,34 @@ export function useTickets(initialData: BoardData) {
   const reorder = useCallback(
     (ticketId: number, status: ReorderableStatus, position: number) =>
       run(async () => {
-        const backup = board
+        const backup = boardRef.current
         setBoard(prev => applyReorder(prev, ticketId, status, position))
         try {
-          await ticketApi.reorderTicket({ ticketId, status, position })
+          await reorderTicket({ ticketId, status, position })
           await refreshBoard()
         } catch (err) {
           setBoard(backup)
           throw err
         }
       }),
-    [board]
+    []
   )
 
   // 낙관적 업데이트: 백업 → UI 즉시 반영 → API 호출 → 실패 시 롤백
   const complete = useCallback(
     (id: number) =>
       run(async () => {
-        const backup = board
+        const backup = boardRef.current
         setBoard(prev => applyComplete(prev, id))
         try {
-          await ticketApi.completeTicket(id)
+          await completeTicket(id)
           await refreshBoard()
         } catch (err) {
           setBoard(backup)
           throw err
         }
       }),
-    [board]
+    []
   )
 
   return { board, setBoard, isLoading, error, create, update, remove, reorder, complete }

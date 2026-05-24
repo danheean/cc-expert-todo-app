@@ -1,5 +1,3 @@
-'use client'
-
 import { COLUMN_LABELS } from '@/shared/constants'
 import type { Ticket } from '@/shared/types'
 

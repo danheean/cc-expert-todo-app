@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useMemo, useCallback, memo } from 'react'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import type { Ticket } from '@/shared/types'
@@ -8,10 +8,10 @@ import { PriorityBadge, DueDateBadge } from '@/client/components/ui/Badge'
 
 interface TicketCardProps {
   ticket: Ticket
-  onClick?: () => void
+  onTicketClick?: (ticket: Ticket) => void
 }
 
-export default function TicketCard({ ticket, onClick }: TicketCardProps) {
+const TicketCard = memo(function TicketCard({ ticket, onTicketClick }: TicketCardProps) {
   const {
     attributes,
     listeners,
@@ -38,12 +38,14 @@ export default function TicketCard({ ticket, onClick }: TicketCardProps) {
     ? `티켓: ${ticket.title} — ${ticket.description}`
     : `티켓: ${ticket.title}`
 
-  function handleKeyDown(e: React.KeyboardEvent) {
+  const handleClick = useCallback(() => onTicketClick?.(ticket), [onTicketClick, ticket])
+
+  const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault()
-      onClick?.()
+      onTicketClick?.(ticket)
     }
-  }
+  }, [onTicketClick, ticket])
 
   return (
     <div
@@ -56,7 +58,7 @@ export default function TicketCard({ ticket, onClick }: TicketCardProps) {
       aria-label={ariaLabel}
       tabIndex={0}
       data-overdue={ticket.isOverdue ? 'true' : undefined}
-      onClick={onClick}
+      onClick={handleClick}
       onKeyDown={handleKeyDown}
       suppressHydrationWarning
     >
@@ -70,4 +72,6 @@ export default function TicketCard({ ticket, onClick }: TicketCardProps) {
       </div>
     </div>
   )
-}
+})
+
+export default TicketCard

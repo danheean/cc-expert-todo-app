@@ -31,7 +31,7 @@ export default function Column({ status, tickets, onTicketClick }: ColumnProps) 
               <TicketCard
                 key={ticket.id}
                 ticket={ticket}
-                onClick={() => onTicketClick(ticket)}
+                onTicketClick={onTicketClick}
               />
             ))
           )}

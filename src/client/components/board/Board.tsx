@@ -24,9 +24,11 @@ interface BoardProps {
   filterBar?: ReactNode
 }
 
+const POINTER_SENSOR_OPTIONS = { activationConstraint: { distance: 5 } }
+
 export default function Board({ board, onTicketClick, onDragEnd, onDragStart, activeTicket, filterBar }: BoardProps) {
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(PointerSensor, POINTER_SENSOR_OPTIONS),
   )
 
   return (
@@ -51,7 +53,7 @@ export default function Board({ board, onTicketClick, onDragEnd, onDragStart, ac
       </div>
 
       <DragOverlay>
-        {activeTicket ? <TicketCard ticket={activeTicket} onClick={() => {}} /> : null}
+        {activeTicket ? <TicketCard ticket={activeTicket} /> : null}
       </DragOverlay>
     </DndContext>
   )

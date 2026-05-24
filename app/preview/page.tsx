@@ -454,7 +454,7 @@ function TicketCardPreview() {
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
         {samples.map(ticket => (
           <div key={ticket.id} style={{ width: 220 }}>
-            <TicketCard ticket={ticket} onClick={() => {}} />
+            <TicketCard ticket={ticket} />
           </div>
         ))}
       </div>
@@ -558,7 +558,7 @@ function TicketModalPreview() {
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
           {allTickets.map(ticket => (
             <div key={ticket.id} style={{ width: 220 }}>
-              <TicketCard ticket={ticket} onClick={() => setSelected(ticket)} />
+              <TicketCard ticket={ticket} onTicketClick={setSelected} />
             </div>
           ))}
         </div>
