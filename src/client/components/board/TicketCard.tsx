@@ -86,12 +86,12 @@ const TicketCard = memo(function TicketCard({ ticket, onTicketClick, onTitleUpda
     <div
       ref={setNodeRef}
       style={style}
-      {...attributes}
+      {...(isEditing ? {} : attributes)}
       {...(isEditing ? {} : listeners)}
       className={className}
-      role="button"
-      aria-label={ariaLabel}
-      tabIndex={0}
+      role={isEditing ? undefined : 'button'}
+      aria-label={isEditing ? undefined : ariaLabel}
+      tabIndex={isEditing ? -1 : 0}
       data-overdue={ticket.isOverdue ? 'true' : undefined}
       onClick={handleClick}
       onKeyDown={handleKeyDown}

@@ -897,6 +897,8 @@
     width: 100%;
     line-height: var(--leading-tight);
     box-shadow: 0 0 0 3px oklch(0.575 0.205 257 / 0.15);
+    user-select: text;
+    cursor: text;
   }
 
   /* ── Sidebar: column (scroll) + calendar (fixed) ── */
